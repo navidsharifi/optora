@@ -75,7 +75,9 @@ mypy's strict mode.
 Every main class is importable from the package root
 (`from optora import KLAmbiguitySet`) or from its subpackage
 (`from optora.dro import KLAmbiguitySet`); both name the same object.
-Convergence diagnostics and helper functions live in `optora.core`.
+Convergence diagnostics live in `optora.core`, and helper functions such as
+the radius calibrations, `group_losses` and `transport_map` stay in the
+subpackage that defines them.
 
 ## Learn more
 
@@ -87,7 +89,8 @@ Convergence diagnostics and helper functions live in `optora.core`.
   package): [`tutorials/`](tutorials/README.md) — install with the
   `tutorials` extra (`pip install -e ".[tutorials]"`).
 - **Short examples, one component each**, runnable on a plain
-  `pip install optora`: [`examples/`](examples/).
+  `pip install optora` unless the script says it needs a newer version
+  than the latest release: [`examples/`](examples/).
 - **Paper reproductions:** published DRO experiments rerun with the
   released package, each claim compared with a tolerance fixed before the
   run, in
@@ -176,5 +179,5 @@ freshly generated build.
 
 ## License
 
-Optora is distributed under the MIT License; see [`LICENSE`](../LICENSE)
+Optora is distributed under the MIT License; see [`LICENSE`](LICENSE)
 for the full text.

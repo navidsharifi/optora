@@ -108,7 +108,7 @@ q = -ambiguity_set.worst_case_expectation(-z)
 ```
 
 The values agree with the linear program solved by HiGHS to
-$1.9 \cdot 10^{-13}$ over every problem size, budget and run. The speed
+$1.8 \cdot 10^{-13}$ over every problem size, budget and run. The speed
 claim does not reproduce. The paper reports a speedup of about three
 orders of magnitude over a general linear programming solver. A single
 Optora call at $S = 400$ takes 0.109 ms on a CPU against 7.4 ms for HiGHS,
@@ -331,7 +331,7 @@ The repository needs Python 3.11 or newer.
 ```bash
 git clone https://github.com/navidsharifi/optora-reproductions
 cd optora-reproductions
-pip install -e ".[dev]"
+pip install -e ".[dev,reference]"
 python -m papers.ho2018_fast_bellman_updates.run --config papers/ho2018_fast_bellman_updates/configs/smoke.toml
 ```
 
