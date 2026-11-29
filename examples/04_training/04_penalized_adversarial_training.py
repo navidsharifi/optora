@@ -5,6 +5,10 @@ Namkoong and Duchi (2018), in which an adversary may move every input at a
 squared Euclidean cost. `transport_map` finds the moved inputs and
 `squared_distance` measures how far they moved, which gives the radius of
 the Wasserstein ball that the reported worst-case loss refers to.
+
+`transport_map` and `squared_distance` were added after Optora 0.4.0.
+Until the next release, run this script on an install from the
+repository (`pip install -e .`) rather than on the package from PyPI.
 """
 
 from collections.abc import Callable

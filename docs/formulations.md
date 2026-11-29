@@ -458,6 +458,10 @@ checks this against one set per dataset.
 
 ### `transport_map` and `squared_distance`
 
+!!! note "Not yet released"
+    Both functions are on `main` and ship with the release after `v0.4.0`.
+    Until then, install Optora from the repository to use them.
+
 `WassersteinAmbiguitySet` moves probability mass between the support
 points of the nominal distribution. Sinha, Namkoong and Duchi (2018)
 instead let the adversary move each input $z_0$ to any point $z$ of the

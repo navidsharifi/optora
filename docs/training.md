@@ -550,6 +550,11 @@ centred on the group proportions.
 
 ## Penalized adversarial training
 
+!!! note "Not yet released"
+    `transport_map` and `squared_distance` are on `main` and ship with the
+    release after `v0.4.0`. Until then, install Optora from the repository
+    to run this section.
+
 The ambiguity sets above reweight a fixed set of scenarios. When the
 adversary may instead move every input of the model, as in the
 Wasserstein robust method (WRM) of Sinha, Namkoong and Duchi (2018), the

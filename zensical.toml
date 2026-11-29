@@ -147,7 +147,7 @@ nav = [
       { "Minimax Solver" = "api/dro/minimax_solver.md" },
       { "MMD-DRO" = "api/dro/mmd_dro.md" },
       { "Phi-DRO" = "api/dro/phi_dro.md" },
-      { "Sinkhorn Dro" = "api/dro/sinkhorn_dro.md" },
+      { "Sinkhorn DRO" = "api/dro/sinkhorn_dro.md" },
       { "Wasserstein DRO" = "api/dro/wasserstein_dro.md" },
     ] },
     { "Solvers" = [
