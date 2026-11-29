@@ -14,11 +14,12 @@ authors = [
   { name = "Optora contributors" }
 ]
 keywords = [
+  "distributionally robust optimization",
+  "ambiguity sets",
+  "optimal transport",
   "optimization",
-  "stochastic optimization",
-  "deterministic optimization",
-  "machine learning",
-  "scientific computing"
+  "PyTorch",
+  "machine learning"
 ]
 classifiers = [
   "Development Status :: 3 - Alpha",
