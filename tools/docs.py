@@ -42,9 +42,9 @@ def navigation_block(name: str) -> re.Pattern[str]:
 API_NAVIGATION_RE = navigation_block("API")
 EXAMPLES_NAVIGATION_RE = navigation_block("EXAMPLES")
 EXAMPLES_OVERVIEW_INTRO = """\
-Each example is one short script that shows one part of Optora. Unless
-its page says it needs a newer version than the latest release, it runs
-on a plain `pip install optora`. It prints the numbers it computes and checks
+Each example is one short script that shows one part of Optora. It runs
+on a plain `pip install optora`, and a script that uses a recent component
+says from which version. It prints the numbers it computes and checks
 them against a closed form or an independent computation, so a script that
 runs to the end has verified its own output. CI runs every script on
 Linux, macOS and Windows.

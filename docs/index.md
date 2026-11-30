@@ -119,7 +119,7 @@ is drawn by hand, and no rendered figure is committed to the repository.
     computes its worst case by a bracketed tilt, a closed form, a bisection
     or an interior-point cone program. For training, `PenalizedChiSquareDRO`
     gives the penalized $\chi^2$ objective, and `transport_map` an adversary
-    that moves the inputs themselves (on `main`, not yet released).
+    that moves the inputs themselves (added in 0.5.0).
 
     [:octicons-arrow-right-24: `optora.dro`](api/dro/index.md)
 
