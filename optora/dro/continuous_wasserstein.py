@@ -46,6 +46,8 @@ distribution in the ball of radius $\hat\rho_n$, so their mean loss is a
 lower bound on the worst case over that ball, and the gap is the error of
 the ascent. In the same way, the value of the inner objective at any point
 is a lower bound on $\phi_\gamma$.
+
+Added in Optora 0.5.0.
 """
 
 import math

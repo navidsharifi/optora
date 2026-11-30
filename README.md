@@ -89,8 +89,8 @@ subpackage that defines them.
   package): [`tutorials/`](tutorials/README.md) — install with the
   `tutorials` extra (`pip install -e ".[tutorials]"`).
 - **Short examples, one component each**, runnable on a plain
-  `pip install optora` unless the script says it needs a newer version
-  than the latest release: [`examples/`](examples/).
+  `pip install optora` (a script that uses a recent component says from
+  which version): [`examples/`](examples/).
 - **Paper reproductions:** published DRO experiments rerun with the
   released package, each claim compared with a tolerance fixed before the
   run, in

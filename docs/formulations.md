@@ -458,9 +458,9 @@ checks this against one set per dataset.
 
 ### `transport_map` and `squared_distance`
 
-!!! note "Not yet released"
-    Both functions are on `main` and ship with the release after `v0.4.0`.
-    Until then, install Optora from the repository to use them.
+!!! note "Added in 0.5.0"
+    Both functions need Optora 0.5.0 or later. Before 0.5.0 is on PyPI,
+    install Optora from the repository to use them.
 
 `WassersteinAmbiguitySet` moves probability mass between the support
 points of the nominal distribution. Sinha, Namkoong and Duchi (2018)
