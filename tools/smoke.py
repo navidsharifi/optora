@@ -2,9 +2,9 @@
 
 Creates a fresh virtual environment outside the source tree, installs the
 wheel for the current ``pyproject.toml`` version with its ``tutorials``
-extra, checks that ``optora`` resolves to that installed copy, and runs every
-numbered script under ``tutorials/`` and ``examples/`` headlessly. Build the
-wheel first::
+extra, checks that ``optora`` resolves to that installed copy and carries the
+PEP 561 ``py.typed`` marker, and runs every numbered script under
+``tutorials/`` and ``examples/`` headlessly. Build the wheel first::
 
     python -m build
     python -m tools.smoke
@@ -30,6 +30,7 @@ CHECK_INSTALLED = (
     "import pathlib, sys, optora; "
     "path = pathlib.Path(optora.__file__).resolve(); "
     "assert pathlib.Path(sys.prefix).resolve() in path.parents, path; "
+    "assert (path.parent / 'py.typed').is_file(), 'wheel lacks py.typed'; "
     "print(f'optora {optora.__version__} imported from {path}')"
 )
 
