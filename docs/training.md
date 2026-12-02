@@ -552,8 +552,6 @@ centred on the group proportions.
 
 !!! note "Added in 0.5.0"
     `transport_map` and `squared_distance` need Optora 0.5.0 or later.
-    Before 0.5.0 is on PyPI, install Optora from the repository to run this
-    section.
 
 The ambiguity sets above reweight a fixed set of scenarios. When the
 adversary may instead move every input of the model, as in the

@@ -8,9 +8,7 @@ squared Euclidean cost. `transport_map` finds the moved inputs and
 `squared_distance` measures how far they moved, which gives the radius of
 the Wasserstein ball that the reported worst-case loss refers to.
 
-`transport_map` and `squared_distance` need Optora 0.5.0 or later. Before
-0.5.0 is on PyPI, run this script on an install from the repository
-(`pip install -e .`).
+`transport_map` and `squared_distance` need Optora 0.5.0 or later.
 
 Run it from the repository root. It needs nothing beyond `optora`
 and PyTorch.

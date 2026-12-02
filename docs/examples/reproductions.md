@@ -69,8 +69,8 @@ $$
 Iterating the first-order optimal move with a projection back onto the
 ball gives the attack W-PGD, and the same expansion gives bounds on the
 ratio of adversarial to clean accuracy that cost about one gradient pass.
-Optora `v0.4.0` has no constrained Wasserstein adversary over a
-continuous input space, so the reproduction runs the ascent direction,
+Optora `v0.4.0` had no constrained Wasserstein adversary over a
+continuous input space, so the reproduction ran the ascent direction,
 the projection and $\Upsilon$ from a prototype in its own repository.
 
 All seven claims reproduce on nine RobustBench networks for CIFAR-10. At
@@ -90,8 +90,8 @@ the whole run, and its interface is now part of Optora as
 ([#130](https://github.com/navidsharifi/optora/issues/130)). For
 $(W_2, \ell_\infty)$ the library computes the Euclidean projection onto the
 ball, while the authors' code, and so the prototype, shrinks every move
-by one common factor. The functions will ship with the next release, and
-the reproduction will switch to them from the prototype then.
+by one common factor. The functions ship in `v0.5.0`, and the
+reproduction will switch to them from the prototype.
 
 <figure class="figure" markdown="span">
   ![Accuracy of the nine networks under the distributional attack against their accuracy under the pointwise attack at 2/255 and 4/255, ours and the paper's](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/bai2023_wasserstein_robustness/figures/accuracy_drop-light.svg#only-light){ loading=lazy }
@@ -343,8 +343,8 @@ for the best of the three adversarially trained baselines (14.7% and
 differentiable loss with a step size of order $1/\sqrt{t}$ and a penalty
 that may differ per example, is now part of Optora as
 [`transport_map`](../api/dro/continuous_wasserstein.md)
-([#122](https://github.com/navidsharifi/optora/issues/122)). It will ship with the next release, and the reproduction
-will switch to it from the prototype then.
+([#122](https://github.com/navidsharifi/optora/issues/122)). It ships in `v0.5.0`, and the reproduction
+will switch to it from the prototype.
 
 <figure class="figure" markdown="span">
   ![Certificate of the WRM model and its test worst-case loss against the robustness level, on synthetic data and on MNIST](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/sinha2018_certifiable_robustness/figures/certificate-light.svg#only-light){ loading=lazy }
@@ -357,8 +357,8 @@ will switch to it from the prototype then.
 ## What the reproductions changed in Optora
 
 Nine issues came out of these runs, and all nine are closed, by the
-`v0.3.0` and `v0.4.0` releases, by changes to the documentation, or on
-`main` for the next release.
+`v0.3.0`, `v0.4.0` and `v0.5.0` releases or by changes to the
+documentation.
 
 | Issue | Found in | Change |
 | --- | --- | --- |
@@ -369,8 +369,8 @@ Nine issues came out of these runs, and all nine are closed, by the
 | [#116](https://github.com/navidsharifi/optora/issues/116) | Levy et al. | `PenalizedChiSquareDRO` adds the penalized chi-square objective (`v0.4.0`). |
 | [#117](https://github.com/navidsharifi/optora/issues/117) | Levy et al. | Capturing a minibatch step in a CUDA graph is tested, and the chi-square set is built without a copy to the host (`v0.4.0`). |
 | [#120](https://github.com/navidsharifi/optora/issues/120) | Sagawa et al. | The [training guide](../training.md) shows how to combine `OnlineGroupDRO` with gradient accumulation over micro-batches. |
-| [#122](https://github.com/navidsharifi/optora/issues/122) | Sinha et al. | `transport_map` and `squared_distance` add the continuous Wasserstein adversary that the reproduction prototyped (on `main`, not yet released). |
-| [#130](https://github.com/navidsharifi/optora/issues/130) | Bai et al. | `steepest_ascent`, `project_ball` and `first_order_sensitivity` add the constrained form of that adversary over a Wasserstein ball, with the exact projection for every threat model (on `main`, not yet released). |
+| [#122](https://github.com/navidsharifi/optora/issues/122) | Sinha et al. | `transport_map` and `squared_distance` add the continuous Wasserstein adversary that the reproduction prototyped (`v0.5.0`). |
+| [#130](https://github.com/navidsharifi/optora/issues/130) | Bai et al. | `steepest_ascent`, `project_ball` and `first_order_sensitivity` add the constrained form of that adversary over a Wasserstein ball, with the exact projection for every threat model (`v0.5.0`). |
 
 The searches of #108 and #109 are described under
 [Mathematical formulations](../formulations.md#tilt-solved-sets-and-the-bracketed-scalar-search).
