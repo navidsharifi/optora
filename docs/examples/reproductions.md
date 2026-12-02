@@ -91,7 +91,13 @@ the whole run, and its interface is now part of Optora as
 $(W_2, \ell_\infty)$ the library computes the Euclidean projection onto the
 ball, while the authors' code, and so the prototype, shrinks every move
 by one common factor. The functions ship in `v0.5.0`, and the
-reproduction will switch to them from the prototype.
+reproduction now imports them. It keeps the authors' own map for
+$(W_2, \ell_\infty)$ and $(W_\infty, \ell_2)$, so that the attack stays the
+one behind the paper's tables. Run back to back on one network, the four
+pointwise $\ell_2$ attacks with the library direction and with the
+prototype's moved the accuracy by at most two of the 10,000 images, as
+much as two runs of the same code differ on that GPU. The recorded
+results come from the prototype run.
 
 <figure class="figure" markdown="span">
   ![Accuracy of the nine networks under the distributional attack against their accuracy under the pointwise attack at 2/255 and 4/255, ours and the paper's](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/bai2023_wasserstein_robustness/figures/accuracy_drop-light.svg#only-light){ loading=lazy }
@@ -344,7 +350,7 @@ differentiable loss with a step size of order $1/\sqrt{t}$ and a penalty
 that may differ per example, is now part of Optora as
 [`transport_map`](../api/dro/continuous_wasserstein.md)
 ([#122](https://github.com/navidsharifi/optora/issues/122)). It ships in `v0.5.0`, and the reproduction
-will switch to it from the prototype.
+now imports it. The recorded results come from the prototype run.
 
 <figure class="figure" markdown="span">
   ![Certificate of the WRM model and its test worst-case loss against the robustness level, on synthetic data and on MNIST](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/sinha2018_certifiable_robustness/figures/certificate-light.svg#only-light){ loading=lazy }
