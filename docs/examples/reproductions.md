@@ -32,7 +32,7 @@ an issue on the Optora tracker.
 
 | Paper | Experiment | Optora component | Claims within tolerance |
 | --- | --- | --- | --- |
-| [Bai, He, Jiang and Obłój (2023)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/bai2023_wasserstein_robustness/README.md)[^bai] | CIFAR-10 attacks and bounds of Section 6 | None yet, prototyped in the reproductions repository | 7 of 7 |
+| [Bai, He, Jiang and Obłój (2023)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/bai2023_wasserstein_robustness/README.md)[^bai] | CIFAR-10 attacks and bounds of Section 6 | [`steepest_ascent`, `project_ball`, `first_order_sensitivity`](../api/dro/continuous_wasserstein.md), prototyped in the reproductions repository first ([#130](https://github.com/navidsharifi/optora/issues/130)) | 7 of 7 |
 | [Duchi and Namkoong (2019)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/duchi2019_variance_regularization/README.md)[^duchi] | Simulation of Section 5.2 | [`ChiSquareAmbiguitySet`](../api/dro/phi_dro.md) | 2 of 3 |
 | [Ho, Petrik and Wiesemann (2018)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/ho2018_fast_bellman_updates/README.md)[^ho] | Robust Bellman update of Section 5 under an $L_1$ ambiguity set | [`TotalVariationAmbiguitySet`](../api/dro/phi_dro.md) | 1 of 2 |
 | [Levy, Carmon, Duchi and Sidford (2020)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/levy2020_large_scale_dro/README.md)[^levy] | Digits experiment of Section 7 | [`CVaRAmbiguitySet`](../api/dro/phi_dro.md), [`ChiSquareAmbiguitySet`](../api/dro/phi_dro.md), [`PenalizedChiSquareDRO`](../api/dro/phi_dro.md) | 3 of 4 |
@@ -84,7 +84,14 @@ iterate in the pass that differentiates it instead of a separate
 evaluation pass. Every clean accuracy matches the paper to within one
 image. The report also finds that the two appendix tables of $W_2$ bounds
 agree with our run at half the radius they state, while the accuracy
-tables agree at the stated radius.
+tables agree at the stated radius. The prototype ran unchanged through
+the whole run, and its interface is now part of Optora as
+[`steepest_ascent`, `project_ball` and `first_order_sensitivity`](../api/dro/continuous_wasserstein.md)
+([#130](https://github.com/navidsharifi/optora/issues/130)). For
+$(W_2, \ell_\infty)$ the library computes the Euclidean projection onto the
+ball, while the authors' code, and so the prototype, shrinks every move
+by one common factor. The functions will ship with the next release, and
+the reproduction will switch to them from the prototype then.
 
 <figure class="figure" markdown="span">
   ![Accuracy of the nine networks under the distributional attack against their accuracy under the pointwise attack at 2/255 and 4/255, ours and the paper's](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/bai2023_wasserstein_robustness/figures/accuracy_drop-light.svg#only-light){ loading=lazy }
@@ -349,7 +356,7 @@ will switch to it from the prototype then.
 
 ## What the reproductions changed in Optora
 
-Eight issues came out of these runs, and all eight are closed, by the
+Nine issues came out of these runs, and all nine are closed, by the
 `v0.3.0` and `v0.4.0` releases, by changes to the documentation, or on
 `main` for the next release.
 
@@ -363,6 +370,7 @@ Eight issues came out of these runs, and all eight are closed, by the
 | [#117](https://github.com/navidsharifi/optora/issues/117) | Levy et al. | Capturing a minibatch step in a CUDA graph is tested, and the chi-square set is built without a copy to the host (`v0.4.0`). |
 | [#120](https://github.com/navidsharifi/optora/issues/120) | Sagawa et al. | The [training guide](../training.md) shows how to combine `OnlineGroupDRO` with gradient accumulation over micro-batches. |
 | [#122](https://github.com/navidsharifi/optora/issues/122) | Sinha et al. | `transport_map` and `squared_distance` add the continuous Wasserstein adversary that the reproduction prototyped (on `main`, not yet released). |
+| [#130](https://github.com/navidsharifi/optora/issues/130) | Bai et al. | `steepest_ascent`, `project_ball` and `first_order_sensitivity` add the constrained form of that adversary over a Wasserstein ball, with the exact projection for every threat model (on `main`, not yet released). |
 
 The searches of #108 and #109 are described under
 [Mathematical formulations](../formulations.md#tilt-solved-sets-and-the-bracketed-scalar-search).
