@@ -4,6 +4,7 @@ import importlib
 import inspect
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -57,6 +58,13 @@ def _subpackage_exports() -> dict[str, str]:
 
 def test_version_matches_version_module() -> None:
     assert optora.__version__ == _version.__version__
+
+
+def test_package_carries_the_pep_561_marker() -> None:
+    marker = Path(optora.__file__).with_name("py.typed")
+
+    assert marker.is_file()
+    assert marker.stat().st_size == 0
 
 
 def test_all_is_sorted_and_unique() -> None:

@@ -30,7 +30,8 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering :: Mathematics",
-  "Topic :: Scientific/Engineering :: Artificial Intelligence"
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed"
 ]
 dependencies = [
   "torch>=2.2"
@@ -88,12 +89,16 @@ tutorials = [
 # (via MANIFEST.in). `include-package-data = false` and
 # `exclude-package-data` are defense-in-depth against any non-Python file
 # (images, notebooks, data logs) ever being picked up from inside `optora/`.
+# The one data file shipped on purpose is the PEP 561 marker `py.typed`.
 [tool.setuptools]
 include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["optora*"]
+
+[tool.setuptools.package-data]
+optora = ["py.typed"]
 
 [tool.setuptools.exclude-package-data]
 "*" = ["*.png", "*.jpg", "*.jpeg", "*.gif", "*.svg", "*.mp4", "*.csv", "*.ipynb"]
