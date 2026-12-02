@@ -63,7 +63,10 @@ are implemented end to end: `KLAmbiguitySet`, `PhiAmbiguitySet` (plus
 `WassersteinAmbiguitySet`, wired together by `MinimaxSolver`. The penalized
 chi-square objective of Levy et al. (2020) is `PenalizedChiSquareDRO`, and
 the penalized Wasserstein adversary of Sinha et al. (2018), which moves
-every input over a continuous space, is `optora.dro.transport_map`.
+every input over a continuous space, is `optora.dro.transport_map`. Its
+constrained form, projected ascent over a Wasserstein ball as in Bai et al.
+(2023), is built from `optora.dro.steepest_ascent` and
+`optora.dro.project_ball`.
 Minibatch training is covered by `MultilevelMonteCarloEstimator`,
 `StochasticPhiDual`, and `OnlineGroupDRO` (group DRO, with
 `optora.dro.group_losses`). Every piece
@@ -76,7 +79,7 @@ Every main class is importable from the package root
 (`from optora import KLAmbiguitySet`) or from its subpackage
 (`from optora.dro import KLAmbiguitySet`); both name the same object.
 Convergence diagnostics live in `optora.core`, and helper functions such as
-the radius calibrations, `group_losses` and `transport_map` stay in the
+the radius calibrations, `group_losses`, `transport_map` and `project_ball` stay in the
 subpackage that defines them.
 
 ## Learn more

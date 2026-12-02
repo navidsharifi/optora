@@ -118,8 +118,9 @@ is drawn by hand, and no rendered figure is committed to the repository.
     Wasserstein, Sinkhorn and MMD balls on a finite support. Each one
     computes its worst case by a bracketed tilt, a closed form, a bisection
     or an interior-point cone program. For training, `PenalizedChiSquareDRO`
-    gives the penalized $\chi^2$ objective, and `transport_map` an adversary
-    that moves the inputs themselves (added in 0.5.0).
+    gives the penalized $\chi^2$ objective. `transport_map` and
+    `project_ball` give adversaries that move the inputs themselves, at a
+    penalty or within a Wasserstein ball (added in 0.5.0).
 
     [:octicons-arrow-right-24: `optora.dro`](api/dro/index.md)
 

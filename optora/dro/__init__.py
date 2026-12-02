@@ -6,7 +6,15 @@ from optora.dro.calibration import (
     phi_divergence_radius,
     wasserstein_radius,
 )
-from optora.dro.continuous_wasserstein import squared_distance, transport_map
+from optora.dro.continuous_wasserstein import (
+    first_order_sensitivity,
+    project_ball,
+    squared_distance,
+    steepest_ascent,
+    transport_cost,
+    transport_map,
+    wasserstein_distance,
+)
 from optora.dro.group_dro import OnlineGroupDRO, group_losses
 from optora.dro.kl_dro import KLAmbiguitySet
 from optora.dro.minibatch import MultilevelMonteCarloEstimator, StochasticPhiDual
@@ -45,8 +53,13 @@ __all__ = [
     "cvar_conjugate",
     "kl_conjugate",
     "group_losses",
+    "first_order_sensitivity",
+    "project_ball",
     "squared_distance",
+    "steepest_ascent",
+    "transport_cost",
     "transport_map",
+    "wasserstein_distance",
     "chi_square_radius",
     "kl_radius",
     "phi_divergence_radius",

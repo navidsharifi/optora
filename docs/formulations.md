@@ -530,6 +530,88 @@ $\gamma \rho + \mathbb{E}_{\hat P_n}[\phi_\gamma(\theta; Z)]$, and their
 Theorem 3 extends the bound to the population worst case up to a
 generalization term.
 
+### `project_ball`, `steepest_ascent` and `first_order_sensitivity`
+
+!!! note "Added in 0.5.0"
+    These functions need Optora 0.5.0 or later. Before 0.5.0 is on PyPI,
+    install Optora from the repository to use them.
+
+Bai, He, Jiang and Obłój (2023) keep the constraint that the penalized
+form of Sinha et al. relaxes. The adversary moves each input $x_i$ of the
+empirical distribution $\hat P = \frac1n \sum_i \delta_{x_i}$ by $d_i$,
+and the transport cost is measured by the $p$-Wasserstein distance with
+the ground norm $\lVert \cdot \rVert_r$. The coupling that pairs every
+input with its own image gives
+
+$$
+\mathcal W_p\Big(\hat P, \frac1n \sum_{i=1}^n \delta_{x_i + d_i}\Big)
+\le \Big( \frac1n \sum_{i=1}^n \lVert d_i \rVert_r^p \Big)^{1/p},
+$$
+
+with the maximum over $i$ in place of the mean for $p = \infty$.
+`wasserstein_distance(points, inputs, order, ground)` returns this cost
+and `transport_cost` the norm of each move. For $p = \infty$ the ball of
+radius $\delta$ is a product of one $\ell_r$ ball per input, the pointwise
+threat model of adversarial training. For $p = 2$ the budget is shared by
+the whole sample, so a few inputs may move far while the others stay.
+
+Let $q$ and $s$ be the conjugate exponents of $p$ and $r$. Their
+Theorem 4.1, which builds on the sensitivity analysis of Bartl, Drapeau,
+Obłój and Wiesel (2021), expands the worst-case loss over the ball as
+
+$$
+V(\delta) = V(0) + \delta\, \Upsilon + o(\delta),
+\qquad
+\Upsilon = \Big( \frac1n \sum_{i=1}^n
+    \lVert \nabla_x \ell(\theta; x_i) \rVert_s^q \Big)^{1/q},
+$$
+
+which is `first_order_sensitivity(gradient, order, ground)`. Hölder's
+inequality bounds the rate $\frac1n \sum_i \langle g_i, u_i \rangle$ of
+every move $u$ of unit cost by $\Upsilon$, with
+$g_i = \nabla_x \ell(\theta; x_i)$, and `steepest_ascent` returns the move
+that attains it,
+
+$$
+u_i \propto \operatorname{sign}(g_i) \odot \lvert g_i \rvert^{s-1}
+    \lVert g_i \rVert_s^{q-s},
+$$
+
+normalized to unit cost. It is $\operatorname{sign}(g_i)$ for
+$(p, r) = (\infty, \infty)$, the direction of FGSM, and
+$g_i / \lVert g_i \rVert_2$ for $(\infty, 2)$. For $p = 2$ the inputs with
+the largest gradients take the largest share of the budget. The attack
+W-PGD of the paper (their Eq. 11) alternates a step along this move with
+`project_ball(points, inputs, radius, order, ground)`, the Euclidean
+projection onto the ball. The loop stays in user code, since the paper
+selects the iterate by its accuracy, a choice specific to classification.
+The example
+[Attack over a Wasserstein ball](examples/training/wasserstein_ball_attack.md)
+runs it for the four threat models.
+
+The projection clips each move for $(\infty, \infty)$ and rescales it for
+$(\infty, 2)$. For $(2, 2)$ the ball is a Euclidean ball of radius
+$\sqrt{n}\, \delta$ in the space of all moves, so every move is scaled by
+one factor. For $(2, \infty)$ it solves
+
+$$
+\min_{y} \sum_{i=1}^n \lVert y_i - d_i \rVert_2^2
+\quad \text{s.t.} \quad
+\frac1n \sum_{i=1}^n \lVert y_i \rVert_\infty^2 \le \delta^2 .
+$$
+
+For fixed bounds $t_i = \lVert y_i \rVert_\infty$ the minimizer clips
+$d_i$ to $[-t_i, t_i]$, and the KKT conditions give
+$\sum_j (\lvert d_{ij} \rvert - t_i)_+ = \lambda t_i$ for one multiplier
+$\lambda \ge 0$. As for the projection onto the simplex, one sort of
+$\lvert d_i \rvert$ gives $t_i(\lambda)$ in closed form, and $\lambda$ is
+found by a bisection on $\log(1 + \lambda)$ with a trip count fixed by the
+dtype. The authors' code instead shrinks every $\ell_\infty$ bound by one
+common factor, which reaches the boundary of the ball but is not the
+projection. Every function works on a batch with the examples along the
+first dimension and reads nothing back to the host, so an attack step can
+be captured in a CUDA graph.
+
 ### `SinkhornAmbiguitySet`
 
 Sinkhorn DRO (Wang, Gao, and Xie, 2025) replaces the Wasserstein distance
