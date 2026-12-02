@@ -100,9 +100,11 @@ CPU runner. Timings are in float32 and the agreement is in float64.
       points anywhere in feature space, as in Wasserstein DRO with a
       continuous transport cost, use `skwdro`[^skwdro-why] or the adversarial
       Wasserstein estimators of `dro`[^dro-wnn]. Optora's sets are restricted
-      to a finite support that you choose, and its only continuous adversary
-      is the penalized one of Sinha et al.[^sinha-wrm], `transport_map`, at a
-      fixed penalty rather than a fixed radius.
+      to a finite support that you choose. Its continuous adversaries are the
+      penalized one of Sinha et al.[^sinha-wrm], `transport_map`, and
+      projected ascent over a Wasserstein ball as in Bai et al.[^bai-wpgd],
+      `project_ball`, which attack a model at test time but do not fit an
+      estimator.
     - **A ready-made estimator.** For a robust logistic regression, support
       vector machine or gradient-boosted tree behind `fit` and `predict`,
       `dro` covers many formulations for each model family[^dro-repo].
@@ -128,4 +130,5 @@ new set on top of tested contracts.
 [^dro-worst]: <https://python-dro.org/api/apis/chi2dro_linear.html>, <https://python-dro.org/api/apis/kldro_linear.html>, <https://python-dro.org/api/apis/wdro_linear.html>.
 [^dro-tests]: Test directory, <https://github.com/namkoong-lab/dro/tree/HEAD/tests>.
 [^sinha-wrm]: Sinha, Namkoong and Duchi, "Certifying some distributional robustness with principled adversarial training", ICLR 2018, <https://arxiv.org/abs/1710.10571>.
+[^bai-wpgd]: Bai, He, Jiang and Obłój, "Wasserstein distributional robustness of neural networks", NeurIPS 2023, <https://arxiv.org/abs/2306.09844>.
 [^rsome]: RSOME documentation, <https://xiongpengnus.github.io/rsome/>.

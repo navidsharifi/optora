@@ -5,12 +5,13 @@ except for the float64 chi-square case taken from a paper reproduction.
 Every exact set runs a trip count fixed by the dtype, so its forward and
 backward passes must issue zero host synchronizations, and so must the
 minibatch estimators built on them, the penalized chi-square objective,
-the online group-DRO step and the continuous Wasserstein adversary; the
+the online group-DRO step and the continuous Wasserstein adversaries; the
 general `PhiAmbiguitySet` dual and the nested minimax solve pay one per
 convergence checkpoint.
 """
 
 import functools
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -18,7 +19,12 @@ import pytest
 import torch
 
 from optora.divergences.f_divergence import PhiDivergence
-from optora.dro.continuous_wasserstein import squared_distance, transport_map
+from optora.dro.continuous_wasserstein import (
+    project_ball,
+    squared_distance,
+    steepest_ascent,
+    transport_map,
+)
 from optora.dro.group_dro import OnlineGroupDRO, group_losses
 from optora.dro.kl_dro import KLAmbiguitySet
 from optora.dro.minibatch import MultilevelMonteCarloEstimator, StochasticPhiDual
@@ -399,3 +405,28 @@ def test_continuous_wasserstein_transport_map(
     points = guarded_benchmark(lambda: transport_map(loss, inputs, 0.5), host_syncs=0)
 
     assert squared_distance(points, inputs).shape == (SUPPORT,)
+
+
+@pytest.mark.parametrize("device", DEVICES)
+@pytest.mark.parametrize(
+    ("order", "ground"),
+    [(math.inf, math.inf), (math.inf, 2.0), (2.0, math.inf), (2.0, 2.0)],
+    ids=["W_inf-l_inf", "W_inf-l_2", "W_2-l_inf", "W_2-l_2"],
+)
+def test_wasserstein_ball_ascent_step(
+    device: str, order: float, ground: float, guarded_benchmark: Callable[..., Any]
+) -> None:
+    # One projected ascent step of Bai et al. (2023) on SUPPORT CIFAR-sized
+    # inputs, with the gradient given. The (W_2, l_inf) projection sorts
+    # every example once and bisects on one multiplier.
+    generator = torch.Generator().manual_seed(0)
+    inputs = torch.rand(SUPPORT, 3, 32, 32, generator=generator).to(device)
+    gradient = torch.randn(SUPPORT, 3, 32, 32, generator=generator).to(device)
+
+    def step() -> torch.Tensor:
+        moved = inputs + 0.01 * steepest_ascent(gradient, order, ground)
+        return project_ball(moved, inputs, 8 / 255, order, ground)
+
+    points = guarded_benchmark(step, host_syncs=0)
+
+    assert points.shape == inputs.shape

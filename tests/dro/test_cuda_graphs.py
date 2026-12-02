@@ -7,8 +7,9 @@ can be captured once with `torch.cuda.graph` and replayed, which removes the
 launch cost (see the "Launch-bound minibatch steps" section of
 `docs/training.md`). These tests pin that property. Each captures a forward
 and backward pass, replays it on new data, and compares the result with an
-eager evaluation of the same data. The ascent of `transport_map` also has a
-fixed trip count and is pinned the same way.
+eager evaluation of the same data. The ascent of `transport_map` and a
+projected ascent step over a Wasserstein ball also have fixed trip counts
+and are pinned the same way.
 
 The general `PhiAmbiguitySet` with a `dual_solver`, `MMDAmbiguitySet` and
 `MinimaxSolver` read a convergence flag on the host by design, so they are
@@ -17,13 +18,19 @@ not capturable and are not tested here.
 
 import copy
 import functools
+import math
 from collections.abc import Callable
 
 import pytest
 import torch
 
 from optora.core.dro_base import AmbiguitySet
-from optora.dro.continuous_wasserstein import transport_map
+from optora.dro.continuous_wasserstein import (
+    first_order_sensitivity,
+    project_ball,
+    steepest_ascent,
+    transport_map,
+)
 from optora.dro.group_dro import OnlineGroupDRO, group_losses
 from optora.dro.kl_dro import KLAmbiguitySet
 from optora.dro.minibatch import MultilevelMonteCarloEstimator, StochasticPhiDual
@@ -251,6 +258,33 @@ def test_continuous_wasserstein_transport_map_replays_eagerly() -> None:
         lambda: (transport_map(loss, inputs, 0.5),), inputs, new_inputs
     )
     assert all(parameter.grad is None for parameter in network.parameters())
+
+
+@pytest.mark.parametrize(
+    ("order", "ground"),
+    [(math.inf, math.inf), (math.inf, 2.0), (2.0, math.inf), (2.0, 2.0)],
+    ids=["W_inf-l_inf", "W_inf-l_2", "W_2-l_inf", "W_2-l_2"],
+)
+def test_wasserstein_ball_ascent_step_replays_eagerly(
+    order: float, ground: float
+) -> None:
+    # One step of projected ascent along the steepest ascent move. The
+    # bisection of the (W_2, l_inf) projection has a trip count fixed by the
+    # dtype, so every threat model captures.
+    generator = torch.Generator().manual_seed(0)
+    anchor = torch.randn(SUPPORT, 3, 4, 4, generator=generator).to(DEVICE)
+    gradient = torch.randn(SUPPORT, 3, 4, 4, generator=generator).to(DEVICE)
+    new_gradient = torch.randn(SUPPORT, 3, 4, 4, generator=generator).to(DEVICE)
+    radius = torch.tensor(0.1, device=DEVICE)
+
+    def step() -> Outputs:
+        moved = anchor + 0.5 * steepest_ascent(gradient, order, ground)
+        return (
+            project_ball(moved, anchor, radius, order, ground),
+            first_order_sensitivity(gradient, order, ground),
+        )
+
+    _replay_matches_eager(step, gradient, new_gradient)
 
 
 def _group_dro_step(
