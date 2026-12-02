@@ -32,6 +32,7 @@ an issue on the Optora tracker.
 
 | Paper | Experiment | Optora component | Claims within tolerance |
 | --- | --- | --- | --- |
+| [Bai, He, Jiang and Obłój (2023)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/bai2023_wasserstein_robustness/README.md)[^bai] | CIFAR-10 attacks and bounds of Section 6 | None yet, prototyped in the reproductions repository | 7 of 7 |
 | [Duchi and Namkoong (2019)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/duchi2019_variance_regularization/README.md)[^duchi] | Simulation of Section 5.2 | [`ChiSquareAmbiguitySet`](../api/dro/phi_dro.md) | 2 of 3 |
 | [Ho, Petrik and Wiesemann (2018)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/ho2018_fast_bellman_updates/README.md)[^ho] | Robust Bellman update of Section 5 under an $L_1$ ambiguity set | [`TotalVariationAmbiguitySet`](../api/dro/phi_dro.md) | 1 of 2 |
 | [Levy, Carmon, Duchi and Sidford (2020)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/levy2020_large_scale_dro/README.md)[^levy] | Digits experiment of Section 7 | [`CVaRAmbiguitySet`](../api/dro/phi_dro.md), [`ChiSquareAmbiguitySet`](../api/dro/phi_dro.md), [`PenalizedChiSquareDRO`](../api/dro/phi_dro.md) | 3 of 4 |
@@ -41,12 +42,57 @@ an issue on the Optora tracker.
 
 Each link opens the full report, with the setup, every deviation from the
 paper and the findings. The numbers below are taken from those reports as
-of 21 November 2026. The
+of 1 December 2026. The
 [results table](https://github.com/navidsharifi/optora-reproductions#results)
 of the repository is generated from the result records and stays the
 reference for every value. The figures below are those of the reports.
 The repository draws them from the same records and this page loads them
 from its `main` branch.
+
+### Wasserstein distributional robustness of neural networks
+
+Bai, He, Jiang and Obłój replace the pointwise threat model of adversarial
+attacks by a $p$-Wasserstein ball of radius $\delta$ around the test
+distribution $P$, with the ground cost $\lVert x - x' \rVert_r$ on the
+images and the labels held fixed. For $p = \infty$ every image moves
+within its own $\ell_r$ ball, and for $p = 2$ the adversary may move some
+images far and leave others in place. With $q$ and $s$ the conjugates of
+$p$ and $r$, their Theorem 4.1 gives the first-order expansion of the
+worst-case loss,
+
+$$
+V(\delta) = \sup_{Q \,:\, \mathcal{W}_p(Q, P) \le \delta} \mathbb{E}_Q[J]
+= V(0) + \delta\, \Upsilon + o(\delta), \qquad
+\Upsilon = \big( \mathbb{E}_P \lVert \nabla_x J \rVert_s^q \big)^{1/q}.
+$$
+
+Iterating the first-order optimal move with a projection back onto the
+ball gives the attack W-PGD, and the same expansion gives bounds on the
+ratio of adversarial to clean accuracy that cost about one gradient pass.
+Optora `v0.4.0` has no constrained Wasserstein adversary over a
+continuous input space, so the reproduction runs the ascent direction,
+the projection and $\Upsilon$ from a prototype in its own repository.
+
+All seven claims reproduce on nine RobustBench networks for CIFAR-10. At
+$\delta = 4/255$ the distributional attack $(W_2, \ell_\infty)$ costs
+9.02 accuracy points more than the pointwise PGD-50 attack (9.20 in the
+paper), and at 8/255 it leaves an accuracy of 43.38% (42.77%). The bounds
+bracket the accuracy ratio for every network at 2/255 and 4/255 and
+compute about 35 times faster than PGD-50, against about 50 times in the
+paper. Most of that difference comes from our PGD-50, which records each
+iterate in the pass that differentiates it instead of a separate
+evaluation pass. Every clean accuracy matches the paper to within one
+image. The report also finds that the two appendix tables of $W_2$ bounds
+agree with our run at half the radius they state, while the accuracy
+tables agree at the stated radius.
+
+<figure class="figure" markdown="span">
+  ![Accuracy of the nine networks under the distributional attack against their accuracy under the pointwise attack at 2/255 and 4/255, ours and the paper's](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/bai2023_wasserstein_robustness/figures/accuracy_drop-light.svg#only-light){ loading=lazy }
+  ![Accuracy of the nine networks under the distributional attack against their accuracy under the pointwise attack at 2/255 and 4/255, ours and the paper's](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/bai2023_wasserstein_robustness/figures/accuracy_drop-dark.svg#only-dark){ loading=lazy }
+  <figcaption>Accuracy under $(W_2, \ell_\infty)$ against accuracy under
+  $(W_\infty, \ell_\infty)$, as in Figure 2 of the paper. Every network
+  lies below the diagonal, and our points sit on the paper's.</figcaption>
+</figure>
 
 ### Variance-based regularization
 
@@ -338,9 +384,14 @@ python -m papers.ho2018_fast_bellman_updates.run --config papers/ho2018_fast_bel
 Every paper has a `smoke.toml` that runs in seconds on a CPU and a
 `full.toml` with the settings of the paper. The full runs recorded above
 took about three minutes on a CPU for Ho, Petrik and Wiesemann. The other
-five ran on a laptop GPU with 6 GB of memory and took between 2.2 hours
-for Mohajerin Esfahani and Kuhn and 12 hours for Sagawa et al.
+six ran on a laptop GPU with 6 GB of memory and took between 2.2 hours
+for Mohajerin Esfahani and Kuhn and 16 hours for Bai et al. The networks
+of Bai et al. come from RobustBench, which the `adversarial` extra
+installs.
 
+[^bai]: Xingjian Bai, Guangyi He, Yifan Jiang and Jan Obłój. Wasserstein
+    distributional robustness of neural networks. *Advances in Neural
+    Information Processing Systems 36*, 2023.
 [^duchi]: John Duchi and Hongseok Namkoong. Variance-based regularization
     with convex objectives. *Journal of Machine Learning Research*,
     20(68):1-55, 2019.
