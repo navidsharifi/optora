@@ -459,8 +459,7 @@ checks this against one set per dataset.
 ### `transport_map` and `squared_distance`
 
 !!! note "Added in 0.5.0"
-    Both functions need Optora 0.5.0 or later. Before 0.5.0 is on PyPI,
-    install Optora from the repository to use them.
+    Both functions need Optora 0.5.0 or later.
 
 `WassersteinAmbiguitySet` moves probability mass between the support
 points of the nominal distribution. Sinha, Namkoong and Duchi (2018)
@@ -533,8 +532,7 @@ generalization term.
 ### `project_ball`, `steepest_ascent` and `first_order_sensitivity`
 
 !!! note "Added in 0.5.0"
-    These functions need Optora 0.5.0 or later. Before 0.5.0 is on PyPI,
-    install Optora from the repository to use them.
+    These functions need Optora 0.5.0 or later.
 
 Bai, He, Jiang and Obłój (2023) keep the constraint that the penalized
 form of Sinha et al. relaxes. The adversary moves each input $x_i$ of the

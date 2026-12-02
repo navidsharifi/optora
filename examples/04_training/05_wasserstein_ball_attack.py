@@ -13,8 +13,7 @@ It reaches a higher loss than the pointwise attack of the same radius,
 which the script checks, although in this run it lowers the accuracy less.
 
 `steepest_ascent`, `project_ball` and `first_order_sensitivity` need Optora
-0.5.0 or later. Before 0.5.0 is on PyPI, run this script on an install from
-the repository (`pip install -e .`).
+0.5.0 or later.
 """
 
 import math
