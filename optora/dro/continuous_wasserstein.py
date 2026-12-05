@@ -610,6 +610,11 @@ def project_ball(
     ball but is not the projection.
 
     Every case has a fixed trip count and reads nothing back to the host.
+    Under `torch.func.vmap` over the radius, the case $(p, r) = (2, \infty)$
+    makes PyTorch warn once that a `torch.searchsorted` input is
+    non-contiguous. The batching rule of `searchsorted` moves the radius
+    batch behind the examples, which copies one value per example and radius
+    at each bisection step. The result equals a loop over the radii.
 
     Args:
         points: Moved points $x_i'$ of shape `(n, ...)`, with the examples
