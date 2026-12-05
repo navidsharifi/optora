@@ -854,6 +854,7 @@ def test_a_tensor_radius_equals_the_float(order: float, ground: float) -> None:
     )
 
 
+@pytest.mark.filterwarnings(r"ignore:torch\.searchsorted\(\):UserWarning")
 @pytest.mark.parametrize(("order", "ground"), THREATS, ids=THREAT_IDS)
 def test_vmap_over_radii_equals_separate_projections(
     order: float, ground: float
@@ -868,7 +869,10 @@ def test_vmap_over_radii_equals_separate_projections(
 
     for index, radius in enumerate(radii.tolist()):
         torch.testing.assert_close(
-            mapped[index], project_ball(points, inputs, radius, order, ground)
+            mapped[index],
+            project_ball(points, inputs, radius, order, ground),
+            rtol=0.0,
+            atol=0.0,
         )
 
 

@@ -610,6 +610,15 @@ projection. Every function works on a batch with the examples along the
 first dimension and reads nothing back to the host, so an attack step can
 be captured in a CUDA graph.
 
+!!! note "`torch.func.vmap` over the radius"
+    For $(p, r) = (2, \infty)$, PyTorch warns once per process that a
+    `torch.searchsorted` input is non-contiguous. Its batching rule moves the
+    radius batch behind the examples before the search, which copies one
+    value per example and radius at every bisection step. Optora cannot
+    avoid this copy from inside the vmapped function. It costs under 2% of
+    the device time of the projection, and the result equals a loop over
+    the radii, so the warning can be ignored.
+
 ### `SinkhornAmbiguitySet`
 
 Sinkhorn DRO (Wang, Gao, and Xie, 2025) replaces the Wasserstein distance
