@@ -362,9 +362,9 @@ now imports it. The recorded results come from the prototype run.
 
 ## What the reproductions changed in Optora
 
-Nine issues came out of these runs, and all nine are closed, by the
-`v0.3.0`, `v0.4.0` and `v0.5.0` releases or by changes to the
-documentation.
+Eleven issues came out of these runs. Ten are closed, by the `v0.3.0`,
+`v0.4.0`, `v0.5.0` and `v0.5.1` releases or by changes to the
+documentation, and one is open.
 
 | Issue | Found in | Change |
 | --- | --- | --- |
@@ -377,6 +377,8 @@ documentation.
 | [#120](https://github.com/navidsharifi/optora/issues/120) | Sagawa et al. | The [training guide](../training.md) shows how to combine `OnlineGroupDRO` with gradient accumulation over micro-batches. |
 | [#122](https://github.com/navidsharifi/optora/issues/122) | Sinha et al. | `transport_map` and `squared_distance` add the continuous Wasserstein adversary that the reproduction prototyped (`v0.5.0`). |
 | [#130](https://github.com/navidsharifi/optora/issues/130) | Bai et al. | `steepest_ascent`, `project_ball` and `first_order_sensitivity` add the constrained form of that adversary over a Wasserstein ball, with the exact projection for every threat model (`v0.5.0`). |
+| [#136](https://github.com/navidsharifi/optora/issues/136) | Sinha et al., Bai et al. | The wheel ships the PEP 561 `py.typed` marker, so type checkers read the annotations of `optora` instead of treating every symbol as `Any` (`v0.5.1`). |
+| [#138](https://github.com/navidsharifi/optora/issues/138) | Bai et al. | Open. Under `torch.func.vmap` over radii, `project_ball` copies the values of its `searchsorted` call at every bisection step. The result is exact, so only speed is affected. |
 
 The searches of #108 and #109 are described under
 [Mathematical formulations](../formulations.md#tilt-solved-sets-and-the-bracketed-scalar-search).
