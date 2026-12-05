@@ -34,7 +34,7 @@ decision against them.
 </div>
 
 <!-- optora-version-start -->
-Latest release: `v0.5.0`
+Latest release: `v0.5.1`
 <!-- optora-version-end -->
 
 ## Overview

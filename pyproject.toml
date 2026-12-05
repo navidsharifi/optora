@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optora"
-version = "0.5.0"
+version = "0.5.1"
 description = "A composable, PyTorch-native library for distributionally robust optimization."
 readme = "README.md"
 requires-python = ">=3.10"

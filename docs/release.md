@@ -5,7 +5,7 @@ icon: lucide/package-check
 # Release workflow
 
 <!-- optora-version-start -->
-Latest release: `v0.5.0`
+Latest release: `v0.5.1`
 <!-- optora-version-end -->
 
 Optora releases are automated and follow SemVer. A pull request previews the
