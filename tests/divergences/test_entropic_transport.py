@@ -306,7 +306,8 @@ def test_gradient_with_zero_mass_entries_is_finite_and_exact_on_the_support() ->
 
     def on_support(weights: torch.Tensor) -> torch.Tensor:
         candidate = torch.zeros(4, dtype=torch.float64).masked_scatter(support, weights)
-        return divergence(candidate, SPARSE_NOMINAL)
+        value: torch.Tensor = divergence(candidate, SPARSE_NOMINAL)
+        return value
 
     weights = SPARSE_CANDIDATE[support].clone().requires_grad_(True)
     assert gradcheck(on_support, (weights,), atol=1e-6)

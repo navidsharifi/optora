@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import torch
 from matplotlib import pyplot as plt
+from matplotlib.patches import Rectangle
 
 from optora.dro import WassersteinAmbiguitySet
 from tools.figures._base import Context, FigureSpec, set_color
@@ -67,8 +68,8 @@ def render_wasserstein_dual(context: Context) -> None:
     mass_axes.set_ylabel("probability mass")
     mass_axes.legend(
         handles=[
-            plt.Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.35),
-            plt.Rectangle((0, 0), 1, 1, color=color),
+            Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.35),
+            Rectangle((0, 0), 1, 1, color=color),
         ],
         labels=["nominal", "worst case"],
         loc="upper left",

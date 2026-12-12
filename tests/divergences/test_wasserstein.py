@@ -8,10 +8,12 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 import torch
+from numpy.typing import NDArray
 from scipy.special import logsumexp, xlogy
 from torch.autograd import gradcheck
 
 import optora.divergences.wasserstein as wasserstein
+from optora.divergences._entropic import solve_semi_dual
 from optora.divergences.wasserstein import SinkhornDivergence
 from tests.dro.duality import entropic_transport_divergence
 
@@ -25,7 +27,9 @@ SPARSE_P = torch.tensor([0.0, 0.5, 0.1, 0.0, 0.4, 0.0], dtype=torch.float64)
 SPARSE_Q = torch.tensor([0.3, 0.0, 0.0, 0.3, 0.1, 0.3], dtype=torch.float64)
 
 
-def _reference_cost(p: np.ndarray, q: np.ndarray, epsilon: float) -> float:
+def _reference_cost(
+    p: NDArray[np.float64], q: NDArray[np.float64], epsilon: float
+) -> float:
     """Return OT_eps(p, q) up to the terms debiasing cancels, via SciPy.
 
     `entropic_transport_divergence` maximizes the semi-dual in the potentials
@@ -205,11 +209,10 @@ def test_debiasing_runs_one_batched_sinkhorn_loop() -> None:
     p = torch.tensor([0.1, 0.9])
     q = torch.tensor([0.7, 0.3])
     batch_shapes = []
-    solve = wasserstein.solve_semi_dual
 
     def recording(rows: torch.Tensor, *args: Any) -> torch.Tensor:
         batch_shapes.append(tuple(rows.shape[:-1]))
-        return solve(rows, *args)
+        return solve_semi_dual(rows, *args)
 
     with patch.object(wasserstein, "solve_semi_dual", recording):
         divergence(p, q)
@@ -343,7 +346,10 @@ def test_gradient_is_the_envelope_gradient_of_the_converged_dual(
     divergence = SinkhornDivergence(LINE_COST, epsilon=epsilon, tol=1e-12)
 
     def on_simplex(p_logits: torch.Tensor, q_logits: torch.Tensor) -> torch.Tensor:
-        return divergence(torch.softmax(p_logits, -1), torch.softmax(q_logits, -1))
+        value: torch.Tensor = divergence(
+            torch.softmax(p_logits, -1), torch.softmax(q_logits, -1)
+        )
+        return value
 
     p_logits = torch.log(P).requires_grad_(True)
     q_logits = torch.log(Q).requires_grad_(True)

@@ -98,7 +98,13 @@ def smoke(wheel: Path, scripts: Sequence[Path], torch_index_url: str | None) -> 
         work = Path(tmp)
         venv.create(work / "venv", with_pip=True)
         python = venv_python(work / "venv")
-        install = [python, "-m", "pip", "install", "--disable-pip-version-check"]
+        install: list[str | Path] = [
+            python,
+            "-m",
+            "pip",
+            "install",
+            "--disable-pip-version-check",
+        ]
         if torch_index_url is not None:
             run([*install, "torch", "--index-url", torch_index_url], work, env)
         run([*install, f"{wheel.resolve()}[tutorials]"], work, env)

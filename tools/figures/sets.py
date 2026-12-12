@@ -92,7 +92,8 @@ def _broadcast(instance: Instance, q: torch.Tensor) -> torch.Tensor:
 # whole tensor to one scalar; the simplex grids need one value per candidate,
 # so these are their closed forms over the last dimension.
 def _kl(instance: Instance, q: torch.Tensor) -> torch.Tensor:
-    return torch.special.xlogy(q, q / instance.nominal).sum(dim=-1)
+    divergence: torch.Tensor = torch.special.xlogy(q, q / instance.nominal).sum(dim=-1)
+    return divergence
 
 
 def _chi_square(instance: Instance, q: torch.Tensor) -> torch.Tensor:

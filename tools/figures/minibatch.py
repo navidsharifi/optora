@@ -53,7 +53,7 @@ def fitted_losses(generator: torch.Generator) -> torch.Tensor:
     noise = torch.randn(NUM_POINTS, generator=generator, dtype=torch.float64)
     targets = (slope * features).sum(-1) + NOISE * noise
     design = torch.cat([features, torch.ones(NUM_POINTS, 1, dtype=torch.float64)], -1)
-    theta = torch.linalg.lstsq(design, targets[:, None]).solution[:, 0]
+    theta: torch.Tensor = torch.linalg.lstsq(design, targets[:, None]).solution[:, 0]
     return (design @ theta - targets) ** 2
 
 
@@ -111,14 +111,15 @@ def dual_excess(
 
     def closure() -> torch.Tensor:
         optimizer.zero_grad()
-        value = dual(loss)
+        value: torch.Tensor = dual(loss)
         value.backward()
         return value
 
     optimizer.step(closure)
     batch = loss[torch.randint(NUM_POINTS, (draws, DUAL_BATCH), generator=generator)]
     with torch.no_grad():
-        return dual(batch) - batch.mean(-1)
+        excess: torch.Tensor = dual(batch) - batch.mean(-1)
+    return excess
 
 
 def render_plug_in_bias(context: Context) -> None:

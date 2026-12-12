@@ -1,4 +1,9 @@
-r"""Shared tolerance for checking that a distribution lies inside a divergence ball.
+r"""Tolerances shared by the tests in `tests/dro/`.
+
+`GRADCHECK_TOLERANCES` holds the step and the tolerances that the gradient
+suites pass to `torch.autograd.gradcheck` and `gradgradcheck`. The rest of
+the module is the tolerance for checking that a distribution lies inside a
+divergence ball.
 
 A worst-case distribution $q^\star$ of a ball $\{q : D(q \,\|\, p) \le \rho\}$
 sits on its boundary below saturation, so a computed $D(q^\star \,\|\, p)$
@@ -17,9 +22,30 @@ it runs on. Every feasibility check in `tests/dro/` uses `feasibility_bound`
 so that the floor cannot be forgotten.
 """
 
-from typing import Final
+from typing import Final, TypedDict
 
 import torch
+
+
+class GradcheckTolerances(TypedDict):
+    """Keyword arguments of `gradcheck` and `gradgradcheck` set by the tests.
+
+    Attributes:
+        eps: Step of the finite differences.
+        atol: Absolute tolerance on the difference of the two Jacobians.
+        rtol: Relative tolerance on the difference of the two Jacobians.
+    """
+
+    eps: float
+    atol: float
+    rtol: float
+
+
+GRADCHECK_TOLERANCES: Final[GradcheckTolerances] = {
+    "eps": 1e-6,
+    "atol": 1e-6,
+    "rtol": 1e-3,
+}
 
 # Relative slack on the radius: the 1e-9 float64 accuracy target of plan
 # milestone 8a.

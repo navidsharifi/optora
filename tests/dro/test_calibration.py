@@ -28,8 +28,9 @@ from optora.dro.phi_dro import ChiSquareAmbiguitySet
 DTYPE = torch.float64
 
 RadiusFunction = Callable[..., float]
+SetClass = Callable[..., AmbiguitySet]
 
-CALIBRATED_SETS: dict[str, tuple[RadiusFunction, type[AmbiguitySet]]] = {
+CALIBRATED_SETS: dict[str, tuple[RadiusFunction, SetClass]] = {
     "kl": (kl_radius, KLAmbiguitySet),
     "chi_square": (chi_square_radius, ChiSquareAmbiguitySet),
 }
@@ -38,7 +39,7 @@ CALIBRATED_SETS: dict[str, tuple[RadiusFunction, type[AmbiguitySet]]] = {
 @pytest.fixture(params=sorted(CALIBRATED_SETS))
 def calibrated_set(
     request: pytest.FixtureRequest,
-) -> tuple[RadiusFunction, type[AmbiguitySet]]:
+) -> tuple[RadiusFunction, SetClass]:
     """Pair a phi-divergence radius helper with the set it calibrates."""
     return CALIBRATED_SETS[str(request.param)]
 
@@ -174,7 +175,7 @@ class TestPhiDivergenceRadius:
     @pytest.mark.parametrize("confidence", [0.8, 0.95])
     def test_two_sided_interval_covers_the_true_mean(
         self,
-        calibrated_set: tuple[RadiusFunction, type[AmbiguitySet]],
+        calibrated_set: tuple[RadiusFunction, SetClass],
         confidence: float,
     ) -> None:
         radius_function, set_class = calibrated_set
@@ -192,7 +193,7 @@ class TestPhiDivergenceRadius:
     @pytest.mark.parametrize("confidence", [0.8, 0.95])
     def test_one_sided_upper_bound_covers_the_true_mean(
         self,
-        calibrated_set: tuple[RadiusFunction, type[AmbiguitySet]],
+        calibrated_set: tuple[RadiusFunction, SetClass],
         confidence: float,
     ) -> None:
         radius_function, set_class = calibrated_set
@@ -208,7 +209,7 @@ class TestPhiDivergenceRadius:
 
 def _vector_mean_coverage(
     radius_function: RadiusFunction,
-    set_class: type[AmbiguitySet],
+    set_class: SetClass,
     confidence: float,
     degrees_of_freedom: int,
     dimension: int,
@@ -328,7 +329,7 @@ class TestDegreesOfFreedom:
     @pytest.mark.parametrize("confidence", [0.8, 0.95])
     def test_region_covers_a_vector_mean(
         self,
-        calibrated_set: tuple[RadiusFunction, type[AmbiguitySet]],
+        calibrated_set: tuple[RadiusFunction, SetClass],
         confidence: float,
     ) -> None:
         radius_function, set_class = calibrated_set

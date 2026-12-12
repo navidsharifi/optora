@@ -793,7 +793,8 @@ class TestOnlineGroupDRO:
 
         def function(group_loss: torch.Tensor) -> torch.Tensor:
             adversary.step(group_loss)
-            return adversary(group_loss)
+            value: torch.Tensor = adversary(group_loss)
+            return value
 
         with pytest.raises(RuntimeError, match="torch.func"):
             torch.func.grad(function)(group_losses(LOSS, GROUPS, NUM_GROUPS))

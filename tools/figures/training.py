@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import torch
 from matplotlib import pyplot as plt
+from matplotlib.lines import Line2D
 
 from optora.dro import KLAmbiguitySet
 from tools.figures._base import Context, FigureSpec, set_color
@@ -71,6 +72,7 @@ def train(
             risk_minority.append(
                 ((weight - minority_slope) ** 2).sum() + bias**2 + NOISE**2
             )
+            assert loss.grad is not None
             minority_mass.append(loss.grad[minority].sum())
     return Trajectory(
         weights=torch.stack(weights),
@@ -131,8 +133,8 @@ def render_training_dynamics(context: Context) -> None:
     left.set_title("weights: DRO walks toward the minority")
     left.legend(
         handles=[
-            plt.Line2D([], [], color=erm_color),
-            plt.Line2D([], [], color=dro_color),
+            Line2D([], [], color=erm_color),
+            Line2D([], [], color=dro_color),
         ],
         labels=["ERM (radius 0)", f"KL-DRO (radius {RADIUS})"],
         loc="upper left",
@@ -150,8 +152,8 @@ def render_training_dynamics(context: Context) -> None:
     middle.set_title("risk per group (bold: minority)")
     middle.legend(
         handles=[
-            plt.Line2D([], [], color=theme.secondary, linewidth=1.6, alpha=0.55),
-            plt.Line2D([], [], color=theme.secondary, linewidth=2.2),
+            Line2D([], [], color=theme.secondary, linewidth=1.6, alpha=0.55),
+            Line2D([], [], color=theme.secondary, linewidth=2.2),
         ],
         labels=["majority group", "minority group"],
         loc="upper right",

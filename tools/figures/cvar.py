@@ -12,9 +12,11 @@ from __future__ import annotations
 import numpy as np
 import torch
 from matplotlib import pyplot as plt
+from matplotlib.artist import Artist
 from matplotlib.axes import Axes
 from matplotlib.lines import Line2D
 from matplotlib.tri import Triangulation
+from numpy.typing import NDArray
 
 from optora.dro import CVaRAmbiguitySet, TotalVariationAmbiguitySet
 from tools.figures._base import (
@@ -166,7 +168,11 @@ def bridge_paths(instance: Instance, alphas: torch.Tensor) -> BridgePaths:
 
 
 def draw_bridge_values(
-    axes: Axes, theme: Theme, instance: Instance, alphas: np.ndarray, paths: BridgePaths
+    axes: Axes,
+    theme: Theme,
+    instance: Instance,
+    alphas: NDArray[np.float64],
+    paths: BridgePaths,
 ) -> list[Line2D]:
     r"""Draw the bridge value curves over alpha and return their moving markers.
 
@@ -289,7 +295,7 @@ def render_cvar_tv_simplex(context: Context) -> None:
     )
     markers = draw_bridge_values(values, theme, instance, alphas.numpy(), paths)
     fig.tight_layout(w_pad=2.0)
-    artists: list[object] = []
+    artists: list[Artist] = []
 
     def update(frame: int) -> None:
         frame = min(frame, frames - 1)

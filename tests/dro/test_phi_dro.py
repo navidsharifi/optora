@@ -793,7 +793,7 @@ def test_total_variation_worst_case_expectation_is_attained_by_candidate() -> No
     result = ambiguity_set.worst_case_expectation(loss)
 
     assert ambiguity_set.divergence(candidate, nominal) <= feasibility_bound(
-        ambiguity_set.radius, nominal.numel()
+        float(ambiguity_set.radius), nominal.numel()
     )
     assert torch.allclose(result, torch.sum(candidate * loss), atol=1e-6)
 

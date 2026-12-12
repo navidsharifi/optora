@@ -16,6 +16,7 @@ import torch
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.container import BarContainer
+from matplotlib.patches import Rectangle
 
 from optora.dro import KLAmbiguitySet, TotalVariationAmbiguitySet
 from tools.figures._base import (
@@ -190,7 +191,7 @@ def render_tv_shift(context: Context) -> None:
     value.set_ylabel("worst-case expected loss")
     value.set_title("value: linear pieces, one per drained scenario")
     value.legend(
-        handles=[plt.Rectangle((0, 0), 1, 1, color=shade) for shade in colors],
+        handles=[Rectangle((0, 0), 1, 1, color=shade) for shade in colors],
         labels=[f"scenario with loss {value:.1f}" for value in LOSS.tolist()],
         loc="lower right",
         fontsize=7.5,
