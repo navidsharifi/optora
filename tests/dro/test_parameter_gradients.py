@@ -45,8 +45,7 @@ from tests.dro.specs import (
     solving_object,
     spec_parameters,
 )
-
-GRADCHECK_TOLERANCES = {"eps": 1e-6, "atol": 1e-6, "rtol": 1e-3}
+from tests.dro.tolerances import GRADCHECK_TOLERANCES
 
 # Step and tolerance of the central differences taken on the NumPy duals.
 REFERENCE_STEP = 1e-5

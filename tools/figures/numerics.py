@@ -7,6 +7,7 @@ import seaborn as sns
 import torch
 from matplotlib import pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from numpy.typing import NDArray
 
 from tools.figures._base import SET_LABELS, Context, FigureSpec
 from tools.figures.problems import cast, random_instance
@@ -16,7 +17,7 @@ FRACTIONS = (1e-3, 1e-2, 0.1, 0.3, 0.6, 0.9, 1.0)
 DOCUMENTED_BOUND = 128.0
 
 
-def float32_errors(size: int) -> np.ndarray:
+def float32_errors(size: int) -> NDArray[np.float64]:
     """Return the float32 error of each family at each budget fraction.
 
     The error is `|v32 - v64| / max(|v64|, spread)` in units of the float32
@@ -64,6 +65,7 @@ def render_float32_heatmap(context: Context) -> None:
         yticklabels=[SET_LABELS[family.key] for family in FAMILIES],
     )
     colorbar = axes.collections[0].colorbar
+    assert colorbar is not None
     colorbar.outline.set_visible(False)
     colorbar.ax.tick_params(colors=theme.muted, labelsize=8)
     colorbar.ax.yaxis.label.set_color(theme.secondary)

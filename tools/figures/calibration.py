@@ -15,6 +15,7 @@ import numpy as np
 import torch
 from matplotlib import pyplot as plt
 from matplotlib.collections import LineCollection
+from matplotlib.lines import Line2D
 
 from optora.dro import ChiSquareAmbiguitySet, chi_square_radius
 from tools.figures._base import Context, FigureSpec, set_color
@@ -104,8 +105,8 @@ def render_calibration_coverage(context: Context) -> None:
     strip.set_title(f"{int(100 * SHOWN_LEVEL)}% intervals at the calibrated radius")
     strip.legend(
         handles=[
-            plt.Line2D([], [], color=color, linewidth=1.8),
-            plt.Line2D([], [], color=miss_color, linewidth=1.8),
+            Line2D([], [], color=color, linewidth=1.8),
+            Line2D([], [], color=miss_color, linewidth=1.8),
         ],
         labels=["covers the true mean", "misses it"],
         loc="upper right",

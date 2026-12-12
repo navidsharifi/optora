@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 from matplotlib import pyplot as plt
+from matplotlib.patches import Rectangle
 
 from optora.dro import KLAmbiguitySet
 from tools.figures._base import Context, FigureSpec, set_color, worst_case_distributions
@@ -40,8 +41,8 @@ def render_kl_tilt(context: Context) -> None:
     left.set_title("worst case $q_\\beta \\propto$ nominal $\\cdot e^{\\beta \\ell}$")
     left.legend(
         handles=[
-            plt.Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.35),
-            plt.Rectangle((0, 0), 1, 1, color=color),
+            Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.35),
+            Rectangle((0, 0), 1, 1, color=color),
         ],
         labels=["nominal", "worst case"],
         loc="upper left",

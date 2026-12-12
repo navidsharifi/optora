@@ -292,7 +292,8 @@ def _tilted_distribution(nominal: Array, loss: Array, inverse_eta: float) -> Arr
     """
     exponent = np.log(nominal) + inverse_eta * loss
     tilted = np.exp(exponent - exponent.max())
-    return tilted / tilted.sum()
+    normalized: Array = tilted / tilted.sum()
+    return normalized
 
 
 def _tilt_divergence(nominal: Array, centered_loss: Array, inverse_eta: float) -> float:

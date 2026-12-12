@@ -4,6 +4,8 @@ from collections.abc import Callable
 
 import pytest
 import torch
+from torch._C import _functorch
+from torch._C._functorch import TransformType
 
 from optora.core import _transforms
 from optora.core._transforms import transforms_active, vmap_active
@@ -18,9 +20,7 @@ def interpreter_stack(
     # The walk is the only path on PyTorch releases that lack
     # `get_interpreter_stack`, so it runs on every release, not just those.
     if request.param == "walk":
-        monkeypatch.delattr(
-            _transforms._functorch, "get_interpreter_stack", raising=False
-        )
+        monkeypatch.delattr(_functorch, "get_interpreter_stack", raising=False)
     return str(request.param)
 
 
@@ -72,7 +72,7 @@ def test_lists_nested_transforms_outermost_first() -> None:
 
     torch.func.vmap(torch.func.grad(function))(torch.ones(2, 3))
 
-    assert record == [[_transforms.TransformType.Vmap, _transforms.TransformType.Grad]]
+    assert record == [[TransformType.Vmap, TransformType.Grad]]
 
 
 def test_reading_the_stack_leaves_the_transforms_intact() -> None:
@@ -94,7 +94,7 @@ def test_the_walk_restores_the_stack_when_reading_fails(
 ) -> None:
     # The second pop fails with the outer layer already popped, which the
     # walk must push back before the error reaches the caller.
-    pop = _transforms._functorch.pop_dynamic_layer_stack
+    pop = _functorch.pop_dynamic_layer_stack
     pops: list[object] = []
 
     def failing_pop() -> object:
@@ -105,14 +105,12 @@ def test_the_walk_restores_the_stack_when_reading_fails(
 
     def function(point: torch.Tensor) -> torch.Tensor:
         with monkeypatch.context() as patch:
-            patch.setattr(
-                _transforms._functorch, "pop_dynamic_layer_stack", failing_pop
-            )
+            patch.setattr(_functorch, "pop_dynamic_layer_stack", failing_pop)
             with pytest.raises(RuntimeError, match="pop failed"):
                 _transforms._walk_interpreter_stack()
         assert _transforms._walk_interpreter_stack() == [
-            _transforms.TransformType.Vmap,
-            _transforms.TransformType.Grad,
+            TransformType.Vmap,
+            TransformType.Grad,
         ]
         return torch.sum(point**2)
 

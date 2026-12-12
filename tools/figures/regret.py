@@ -13,11 +13,13 @@ maximum over the scenarios themselves.
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Literal
 
 import numpy as np
 import torch
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes
+from numpy.typing import NDArray
 
 from optora.dro import WassersteinAmbiguitySet
 from tools.figures._base import Context, FigureSpec, set_bar_heights
@@ -62,7 +64,11 @@ def wasserstein_ball(
 
 
 def _policy_axes(
-    axes: Axes, radii: np.ndarray, label: str, log: bool, legend: str
+    axes: Axes,
+    radii: NDArray[np.float64],
+    label: str,
+    log: bool,
+    legend: Literal["upper left", "lower left"],
 ) -> None:
     """Style a decisions-versus-radius panel."""
     if log:

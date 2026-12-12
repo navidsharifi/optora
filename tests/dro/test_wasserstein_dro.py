@@ -522,7 +522,8 @@ def test_cost_is_not_duplicated_as_a_separate_buffer() -> None:
 
     assert buffer_names.count("divergence.cost") == 1
     assert "cost" not in buffer_names
-    assert ambiguity_set.cost.data_ptr() == ambiguity_set.divergence.cost.data_ptr()
+    divergence_cost = ambiguity_set.divergence.get_buffer("cost")
+    assert ambiguity_set.cost.data_ptr() == divergence_cost.data_ptr()
 
 
 def test_cost_stays_aliased_with_divergence_cost_after_to() -> None:
@@ -533,7 +534,8 @@ def test_cost_stays_aliased_with_divergence_cost_after_to() -> None:
     ambiguity_set = ambiguity_set.to(torch.float64)
 
     assert ambiguity_set.cost.dtype == torch.float64
-    assert ambiguity_set.cost.data_ptr() == ambiguity_set.divergence.cost.data_ptr()
+    divergence_cost = ambiguity_set.divergence.get_buffer("cost")
+    assert ambiguity_set.cost.data_ptr() == divergence_cost.data_ptr()
 
 
 # --- Containment and type checks ---------------------------------------------

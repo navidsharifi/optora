@@ -12,6 +12,7 @@ scenario the nominal gives zero weight.
 """
 
 import math
+from collections.abc import Callable
 
 import pytest
 import torch
@@ -36,6 +37,9 @@ def _kl(radius: float | torch.Tensor) -> KLAmbiguitySet:
 
 def _chi_square(radius: float | torch.Tensor) -> ChiSquareAmbiguitySet:
     return ChiSquareAmbiguitySet(NOMINAL, radius=radius)
+
+
+MakeSet = Callable[[float], KLAmbiguitySet | ChiSquareAmbiguitySet]
 
 
 # --- Issue #48: no nan on any loss scale -------------------------------------
@@ -196,14 +200,14 @@ def test_batch_of_losses_mixes_saturated_and_solved_elements() -> None:
 @pytest.mark.parametrize("make", [_kl, _chi_square], ids=["kl", "chi_square"])
 @pytest.mark.parametrize("multiple", [1e-8, 0.3, 0.9, 1.0, 4.0])
 def test_gradient_is_a_distribution_inside_the_ambiguity_set(
-    make: type[KLAmbiguitySet] | type[ChiSquareAmbiguitySet], multiple: float
+    make: MakeSet, multiple: float
 ) -> None:
     # By Danskin's theorem the gradient of the worst case with respect to
     # the loss is the worst-case distribution itself, tilted or saturated
     # alike, so it must be a probability vector the set contains.
     saturation = KL_SATURATION if make is _kl else CHI_SQUARE_SATURATION
     radius = multiple * saturation
-    ambiguity_set = make(radius)  # type: ignore[operator]
+    ambiguity_set = make(radius)
     loss = LOSS.clone().requires_grad_(True)
 
     (gradient,) = torch.autograd.grad(ambiguity_set.worst_case_expectation(loss), loss)
@@ -254,12 +258,12 @@ def test_chi_square_gradient_matches_finite_differences_on_a_wide_spread() -> No
 
 @pytest.mark.parametrize("make", [_kl, _chi_square], ids=["kl", "chi_square"])
 def test_a_constant_loss_returns_the_constant(
-    make: type[KLAmbiguitySet] | type[ChiSquareAmbiguitySet],
+    make: MakeSet,
 ) -> None:
     # With no spread every distribution has the same expectation, and the
     # set saturates at radius zero. The gradient is the nominal itself.
     loss = torch.full((4,), 3.5, dtype=torch.float64, requires_grad=True)
-    ambiguity_set = make(0.7)  # type: ignore[operator]
+    ambiguity_set = make(0.7)
 
     value = ambiguity_set.worst_case_expectation(loss)
     (gradient,) = torch.autograd.grad(value, loss)
@@ -298,7 +302,7 @@ def test_a_zero_weight_maximum_is_unreachable_at_any_radius(
 
 @pytest.mark.parametrize("make", [_kl, _chi_square], ids=["kl", "chi_square"])
 def test_float32_wide_spread_is_finite(
-    make: type[KLAmbiguitySet] | type[ChiSquareAmbiguitySet],
+    make: MakeSet,
 ) -> None:
     nominal = NOMINAL.to(torch.float32)
     loss = (1e4 * LOSS).to(torch.float32)

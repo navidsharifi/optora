@@ -35,6 +35,7 @@ DTYPE = torch.float64
 RADIUS = 0.3
 
 AmbiguitySetFactory = Callable[[torch.Tensor], AmbiguitySet]
+ObjectiveFactory = Callable[[torch.Tensor], AmbiguitySet | PenalizedChiSquareDRO]
 Conjugate = Callable[[torch.Tensor], torch.Tensor]
 
 FACTORIES: dict[str, AmbiguitySetFactory] = {
@@ -95,7 +96,7 @@ def _reference_estimate(
 
 
 def _estimator(
-    factory: AmbiguitySetFactory, base: int = 3, max_level: int = 3
+    factory: ObjectiveFactory, base: int = 3, max_level: int = 3
 ) -> MultilevelMonteCarloEstimator:
     return MultilevelMonteCarloEstimator(factory, base, max_level, dtype=DTYPE)
 
@@ -133,12 +134,13 @@ class TestMultilevelConstruction:
     def test_builds_one_uniform_set_per_level(self) -> None:
         estimator = MultilevelMonteCarloEstimator(FACTORIES["kl"], 3, 2)
 
-        sizes = [
-            len(ambiguity_set.nominal) for ambiguity_set in estimator.ambiguity_sets
+        nominals = [
+            ambiguity_set.get_buffer("nominal")
+            for ambiguity_set in estimator.ambiguity_sets
         ]
-        assert sizes == [3, 6, 12]
-        for ambiguity_set in estimator.ambiguity_sets:
-            assert torch.allclose(ambiguity_set.nominal.sum(), torch.tensor(1.0))
+        assert [len(nominal) for nominal in nominals] == [3, 6, 12]
+        for nominal in nominals:
+            assert torch.allclose(nominal.sum(), torch.tensor(1.0))
 
     @pytest.mark.parametrize("max_level", [1, 2, 5])
     def test_expected_batch_size_matches_closed_form(self, max_level: int) -> None:
@@ -607,7 +609,10 @@ class TestMultilevelPenalizedObjective:
     @staticmethod
     def _plug_in(penalty: float | torch.Tensor, loss: torch.Tensor) -> torch.Tensor:
         """Plug-in penalized value on a freshly built objective over `loss`."""
-        return PenalizedChiSquareDRO(_uniform(loss.shape[-1]), penalty)(loss)
+        value: torch.Tensor = PenalizedChiSquareDRO(_uniform(loss.shape[-1]), penalty)(
+            loss
+        )
+        return value
 
     def _reference(
         self, penalty: float | torch.Tensor, loss: torch.Tensor, level: int

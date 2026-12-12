@@ -6,6 +6,7 @@ import seaborn as sns
 import torch
 from matplotlib import pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 
 from optora.dro import MMDAmbiguitySet
 from tools.figures._base import Context, FigureSpec, set_color
@@ -65,8 +66,8 @@ def render_mmd_ball(context: Context) -> None:
     right.set_title("exact cone program vs the closed-form bound")
     right.legend(
         handles=[
-            plt.Line2D([], [], color=color),
-            plt.Line2D([], [], color=theme.muted, linewidth=1.6),
+            Line2D([], [], color=color),
+            Line2D([], [], color=theme.muted, linewidth=1.6),
         ],
         labels=[
             "exact: interior-point solve with $q \\geq 0$",

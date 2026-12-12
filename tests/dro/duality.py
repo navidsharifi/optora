@@ -552,7 +552,8 @@ def sinkhorn_kernel(cost: Array, epsilon: float, reference: Array) -> Array:
     """
     shifted = cost - cost.min(axis=1, keepdims=True)
     weights = reference[None, :] * np.exp(-shifted / epsilon)
-    return weights / weights.sum(axis=1, keepdims=True)
+    kernel: Array = weights / weights.sum(axis=1, keepdims=True)
+    return kernel
 
 
 def sinkhorn_dual(

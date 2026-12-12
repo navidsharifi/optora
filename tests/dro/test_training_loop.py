@@ -133,7 +133,8 @@ def _per_scenario_loss(model: nn.Module) -> torch.Tensor:
     The data follow the model's device, so the same loop runs on any device.
     """
     device = next(model.parameters()).device
-    return (model(FEATURES.to(device)) - TARGETS.to(device)) ** 2
+    prediction: torch.Tensor = model(FEATURES.to(device))
+    return (prediction - TARGETS.to(device)) ** 2
 
 
 def _flat(tensors: list[torch.Tensor]) -> torch.Tensor:

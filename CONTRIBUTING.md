@@ -27,7 +27,8 @@ pip install -e ".[dev,docs]"
 2. Create a new branch from `main`.
 3. Make your changes.
 4. Format your code (`ruff format .`) and lint it (`ruff check .`).
-5. Type-check with `mypy` (strict mode).
+5. Type-check with `mypy` (strict mode). It checks the package, the tests
+   and the tools.
 6. Run the test suite with the coverage gate (`pytest --cov`).
 7. If you touched a hot path, time it (see [Performance Guard](#performance-guard)).
 8. Commit using Conventional Commits.

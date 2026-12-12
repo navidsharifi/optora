@@ -34,12 +34,14 @@ central differences of the NumPy dual, and the closed-form Hessian on its
 active set.
 """
 
+import functools
 from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
 import pytest
 import torch
+from numpy.typing import NDArray
 from torch.autograd import gradcheck, gradgradcheck
 
 from optora.divergences import PhiDivergence
@@ -55,8 +57,7 @@ from tests.dro.specs import (
     solving_object,
     spec_parameters,
 )
-
-GRADCHECK_TOLERANCES = {"eps": 1e-6, "atol": 1e-6, "rtol": 1e-3}
+from tests.dro.tolerances import GRADCHECK_TOLERANCES
 
 # Step of the one-sided finite differences taken across a kink. Every kink
 # below is piecewise linear in the perturbed coordinate, so the step only
@@ -622,7 +623,10 @@ def penalized_value(
     logits: torch.Tensor, penalty: torch.Tensor, loss: torch.Tensor
 ) -> torch.Tensor:
     """Return the penalized value at the nominal `softmax(logits)`."""
-    return PenalizedChiSquareDRO(torch.softmax(logits, dim=-1), penalty)(loss)
+    value: torch.Tensor = PenalizedChiSquareDRO(torch.softmax(logits, dim=-1), penalty)(
+        loss
+    )
+    return value
 
 
 def penalized_inputs(instance: Instance, penalty: float) -> tuple[torch.Tensor, ...]:
@@ -675,6 +679,16 @@ def test_penalized_chi_square_gradients_match_the_reference_dual(
             2.0 * REFERENCE_STEP
         )
 
+    def along_loss(direction: NDArray[np.float64], step: float) -> float:
+        return penalized_chi_square_dual_minimum(
+            nominal_array, loss_array + step * direction, penalty
+        )
+
+    def along_nominal(direction: NDArray[np.float64], step: float) -> float:
+        return penalized_chi_square_dual_minimum(
+            nominal_array + step * direction, loss_array, penalty
+        )
+
     assert float(penalty_gradient) == pytest.approx(
         central(
             lambda step: penalized_chi_square_dual_minimum(
@@ -687,21 +701,13 @@ def test_penalized_chi_square_gradients_match_the_reference_dual(
     for index in range(size):
         unit = np.eye(size)[index]
         assert float(loss_gradient[index]) == pytest.approx(
-            central(
-                lambda step, unit=unit: penalized_chi_square_dual_minimum(
-                    nominal_array, loss_array + step * unit, penalty
-                )
-            ),
+            central(functools.partial(along_loss, unit)),
             abs=REFERENCE_TOLERANCE,
         )
     for index in range(1, size):
         direction = np.eye(size)[index] - np.eye(size)[0]
         assert float(nominal_gradient @ torch.tensor(direction)) == pytest.approx(
-            central(
-                lambda step, direction=direction: penalized_chi_square_dual_minimum(
-                    nominal_array + step * direction, loss_array, penalty
-                )
-            ),
+            central(functools.partial(along_nominal, direction)),
             abs=REFERENCE_TOLERANCE,
         )
 

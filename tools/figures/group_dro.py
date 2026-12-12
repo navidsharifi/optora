@@ -14,6 +14,8 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 from matplotlib import pyplot as plt
+from matplotlib.artist import Artist
+from matplotlib.lines import Line2D
 
 from optora.dro import OnlineGroupDRO, group_losses
 from tools.figures._base import Context, FigureSpec
@@ -203,10 +205,8 @@ def render_group_dro_boundary(context: Context) -> None:
     plane.legend(
         handles=[
             *boundaries,
-            plt.Line2D(
-                [], [], marker="o", linestyle="", color=theme.secondary, alpha=0.5
-            ),
-            plt.Line2D([], [], marker="o", linestyle="", color=minority_color),
+            Line2D([], [], marker="o", linestyle="", color=theme.secondary, alpha=0.5),
+            Line2D([], [], marker="o", linestyle="", color=minority_color),
         ],
         labels=[
             *(method[0] for method in METHODS),
@@ -219,7 +219,8 @@ def render_group_dro_boundary(context: Context) -> None:
     )
 
     steps_np = history["steps"].numpy()
-    test_lines, train_lines, minority_lines, bands = [], [], [], []
+    test_lines, train_lines, minority_lines = [], [], []
+    bands: list[Artist] = []
     for index, ((name, _, step_size), color) in enumerate(
         zip(METHODS, colors, strict=True)
     ):

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import functools
+
 from matplotlib import pyplot as plt
 
 from tools.figures._base import (
@@ -27,10 +29,10 @@ def render_mass_migration(context: Context) -> None:
     results = []
     for family in FAMILIES:
         radii = fractions * family.saturation(instance)
-        values, maximizers = worst_case_distributions(
-            lambda radius, family=family: family.build(instance, radius), loss, radii
+        value_path, maximizer_path = worst_case_distributions(
+            functools.partial(family.build, instance), loss, radii
         )
-        results.append((values.numpy(), maximizers.numpy()))
+        results.append((value_path.numpy(), maximizer_path.numpy()))
 
     fig, axes_grid = plt.subplots(2, 4, figsize=(10.0, 5.2), dpi=90, sharex=True)
     axes_list = list(axes_grid.ravel())

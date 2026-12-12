@@ -11,9 +11,13 @@ between vertices while the Sinkhorn adversary glides.
 
 from __future__ import annotations
 
+import functools
+
 import torch
 from matplotlib import pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 
 from optora.core import AmbiguitySet
 from optora.dro import SinkhornAmbiguitySet, WassersteinAmbiguitySet
@@ -56,9 +60,7 @@ def render_sinkhorn_kernel(context: Context) -> None:
     values = []
     for epsilon in epsilons:
         value, maximizer = worst_case_distributions(
-            lambda radius, epsilon=epsilon: SinkhornAmbiguitySet(
-                nominal, cost, float(epsilon), radius
-            ),
+            functools.partial(SinkhornAmbiguitySet, nominal, cost, float(epsilon)),
             loss,
             torch.tensor([RADIUS], dtype=loss.dtype),
         )
@@ -109,10 +111,10 @@ def render_sinkhorn_kernel(context: Context) -> None:
     right.set_title(f"worst case at radius {RADIUS}")
     right.legend(
         handles=[
-            plt.Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.35),
-            plt.Line2D([], [], color=theme.ink, linewidth=1.4),
-            plt.Rectangle((0, 0), 1, 1, color=color),
-            plt.Rectangle(
+            Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.35),
+            Line2D([], [], color=theme.ink, linewidth=1.4),
+            Rectangle((0, 0), 1, 1, color=color),
+            Rectangle(
                 (0, 0), 1, 1, facecolor="none", edgecolor=limit_color, linewidth=1.5
             ),
         ],
@@ -352,9 +354,9 @@ def render_sinkhorn_adversary(context: Context) -> None:
     support.set_title("worst case of $(\\theta - x)^2$ at the current decision")
     support.legend(
         handles=[
-            plt.Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.3),
-            plt.Rectangle((0, 0), 1, 1, color=color),
-            plt.Rectangle(
+            Rectangle((0, 0), 1, 1, color=theme.muted, alpha=0.3),
+            Rectangle((0, 0), 1, 1, color=color),
+            Rectangle(
                 (0, 0), 1, 1, facecolor="none", edgecolor=limit_color, linewidth=1.5
             ),
         ],

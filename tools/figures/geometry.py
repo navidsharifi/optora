@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -9,8 +10,11 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 from matplotlib import pyplot as plt
+from matplotlib.artist import Artist
 from matplotlib.axes import Axes
+from matplotlib.lines import Line2D
 from matplotlib.tri import Triangulation
+from numpy.typing import NDArray
 
 from tools.figures._base import (
     SET_LABELS,
@@ -37,16 +41,17 @@ def simplex_instance() -> Instance:
 
 def barycentric_grid(resolution: int) -> torch.Tensor:
     """Return every distribution on the simplex with denominator `resolution`."""
-    i, j = np.meshgrid(np.arange(resolution + 1), np.arange(resolution + 1))
-    i, j = i.ravel(), j.ravel()
+    rows, columns = np.meshgrid(np.arange(resolution + 1), np.arange(resolution + 1))
+    i, j = rows.ravel(), columns.ravel()
     keep = i + j <= resolution
     grid = np.stack([i[keep], j[keep], resolution - i[keep] - j[keep]], axis=1)
     return torch.as_tensor(grid / resolution, dtype=torch.float64)
 
 
-def to_xy(q: torch.Tensor | np.ndarray) -> np.ndarray:
+def to_xy(q: torch.Tensor | NDArray[np.float64]) -> NDArray[np.float64]:
     """Map distributions of shape `(..., 3)` to simplex coordinates."""
-    return np.asarray(q) @ VERTICES
+    coordinates: NDArray[np.float64] = np.asarray(q) @ VERTICES
+    return coordinates
 
 
 @dataclass
@@ -55,12 +60,12 @@ class SimplexPanel:
 
     axes: Axes
     color: str
-    divergence: np.ndarray
-    path: np.ndarray
-    values: np.ndarray
-    artists: list[object]
-    trail: object
-    point: object
+    divergence: NDArray[np.float64]
+    path: NDArray[np.float64]
+    values: NDArray[np.float64]
+    artists: list[Artist]
+    trail: Line2D
+    point: Line2D
 
 
 def _prepare_axes(axes: Axes, instance: Instance, title: str) -> None:
@@ -71,8 +76,10 @@ def _prepare_axes(axes: Axes, instance: Instance, title: str) -> None:
     axes.set_title(title, fontsize=10, loc="center")
     for vertex, loss in zip(VERTICES, instance.loss.numpy(), strict=True):
         offset = np.array([0.0, -0.07]) if vertex[1] == 0 else np.array([0.0, 0.03])
+        x, y = vertex + offset
         axes.text(
-            *(vertex + offset),
+            x,
+            y,
             f"$\\ell = {loss:.2f}$",
             ha="center",
             va="center",
@@ -114,7 +121,7 @@ def render_simplex(
         saturation = family.saturation(instance)
         radii = fractions * saturation
         values, maximizers = worst_case_distributions(
-            lambda radius, family=family: family.build(instance, radius),
+            functools.partial(family.build, instance),
             instance.loss,
             radii,
         )

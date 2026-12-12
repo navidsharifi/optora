@@ -135,8 +135,24 @@ exclude = ["docs/tutorials/*.md", "docs/examples/**/*.md"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+# No `python_version` here, so mypy targets the interpreter it runs on. The
+# tests and tools import NumPy, whose stubs are only valid for the Python
+# versions that NumPy release supports, and a recent NumPy no longer supports
+# 3.10. CI checks the package once more against its floor with
+# `mypy --python-version 3.10 optora`.
 [tool.mypy]
-python_version = "3.10"
-packages = ["optora"]
+files = ["optora", "tests", "tools"]
+# `tests/` has no `__init__.py` files, so its two `conftest.py` modules need
+# their full dotted names to stay distinct.
+explicit_package_bases = true
 ignore_missing_imports = true
 strict = true
+
+# PyTorch leaves some of its public functions unannotated, `Tensor.backward`
+# and `Optimizer.step` among them. The tests and tools call them the way
+# user code does, so calls to unannotated functions are allowed there. Every
+# function defined in this repository is annotated, so this only affects
+# calls into third-party code. The package keeps the full strict mode.
+[[tool.mypy.overrides]]
+module = ["tests.*", "tools.*"]
+disallow_untyped_calls = false

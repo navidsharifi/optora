@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -22,6 +22,9 @@ import torch
 from cycler import cycler
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.figure import Figure
+
+if TYPE_CHECKING:
+    from matplotlib.typing import RcKeyType
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,7 +151,7 @@ def set_color(theme: Theme, key: str) -> str:
     return theme.series[SET_SLOTS[key]]
 
 
-def rc_params(theme: Theme) -> dict[str, Any]:
+def rc_params(theme: Theme) -> dict[RcKeyType, Any]:
     """Return the Matplotlib rc parameters that match the site in `theme`."""
     return {
         "figure.facecolor": "none",

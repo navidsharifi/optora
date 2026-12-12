@@ -27,6 +27,7 @@ import pytest
 import torch
 from hypothesis import example, given
 from hypothesis import strategies as st
+from numpy.typing import NDArray
 from torch.autograd import gradcheck, gradgradcheck
 
 from optora.core.dro_base import AmbiguitySet, TiltedAmbiguitySet
@@ -73,7 +74,7 @@ def worst_case(
     return float(build(instance, epsilon, radius).worst_case_expectation(loss))
 
 
-def numpy_kernel(instance: Instance, epsilon: float) -> np.ndarray:
+def numpy_kernel(instance: Instance, epsilon: float) -> NDArray[np.float64]:
     """Return the Gibbs kernel of `instance` under the counting reference."""
     reference = np.ones(len(instance.loss))
     return sinkhorn_kernel(instance.cost_array, epsilon, reference)

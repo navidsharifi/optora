@@ -33,7 +33,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 from matplotlib import pyplot as plt
-from matplotlib.ticker import ScalarFormatter
+from matplotlib.ticker import NullFormatter, ScalarFormatter
 
 import optora
 from optora.core import AmbiguitySet
@@ -286,9 +286,7 @@ def measure(context: Context) -> dict[str, Any]:
             )
             single = torch.randn(size, generator=generator).to(device)
             seconds = median_seconds(
-                lambda ambiguity_set=ambiguity_set, single=single: (
-                    ambiguity_set.worst_case_expectation(single)
-                ),
+                functools.partial(ambiguity_set.worst_case_expectation, single),
                 quick,
             )
             results["scaling"].append(
@@ -304,9 +302,7 @@ def measure(context: Context) -> dict[str, Any]:
         for batch_size in batch_sizes:
             batched = torch.randn(batch_size, support, generator=generator).to(device)
             seconds = median_seconds(
-                lambda ambiguity_set=ambiguity_set, batched=batched: (
-                    ambiguity_set.worst_case_expectation(batched)
-                ),
+                functools.partial(ambiguity_set.worst_case_expectation, batched),
                 quick,
             )
             results["throughput"].append(
@@ -350,8 +346,9 @@ def measure(context: Context) -> dict[str, Any]:
                 "n": reference_size,
                 "optora_ms": 1e3
                 * median_seconds(
-                    lambda ambiguity_set=ambiguity_set: (
-                        ambiguity_set.worst_case_expectation(reference_instance.loss)
+                    functools.partial(
+                        ambiguity_set.worst_case_expectation,
+                        reference_instance.loss,
                     ),
                     quick,
                 ),
@@ -479,7 +476,7 @@ def _plain_ticks(axes: Any, values: list[int]) -> None:
     """Label a log-scaled x axis with the plain measured values."""
     axes.set_xticks(values)
     axes.xaxis.set_major_formatter(ScalarFormatter())
-    axes.xaxis.set_minor_formatter(plt.NullFormatter())
+    axes.xaxis.set_minor_formatter(NullFormatter())
 
 
 def _legend_below(axes: Any) -> None:
