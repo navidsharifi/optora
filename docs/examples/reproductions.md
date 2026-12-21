@@ -96,8 +96,12 @@ $(W_2, \ell_\infty)$ and $(W_\infty, \ell_2)$, so that the attack stays the
 one behind the paper's tables. Run back to back on one network, the four
 pointwise $\ell_2$ attacks with the library direction and with the
 prototype's moved the accuracy by at most two of the 10,000 images, as
-much as two runs of the same code differ on that GPU. The recorded
-results come from the prototype run.
+much as two runs of the same code differ on that GPU. A full rerun with
+`v0.5.1` keeps all seven claims in tolerance. The accuracies and bounds
+differ from the prototype run only by that run-to-run variation. The mean
+speedup of the bounds is about 33 in the rerun, because two networks were
+timed while the machine was slower, and it stays at about 35 over the
+other seven.
 
 <figure class="figure" markdown="span">
   ![Accuracy of the nine networks under the distributional attack against their accuracy under the pointwise attack at 2/255 and 4/255, ours and the paper's](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/bai2023_wasserstein_robustness/figures/accuracy_drop-light.svg#only-light){ loading=lazy }
@@ -170,8 +174,8 @@ The values agree with the linear program solved by HiGHS to
 $1.8 \cdot 10^{-13}$ over every problem size, budget and run. The speed
 claim does not reproduce. The paper reports a speedup of about three
 orders of magnitude over a general linear programming solver. A single
-Optora call at $S = 400$ takes 0.109 ms on a CPU against 7.4 ms for HiGHS,
-a factor of about 68. The time of that call barely changes with $S$,
+Optora call at $S = 400$ takes 0.144 ms on a CPU against 10.3 ms for HiGHS,
+a factor of about 72, close to the 68 of the first run with `v0.2.0`. The time of that call barely changes with $S$,
 because it is spent in the fixed overhead of about fifteen small eager
 PyTorch operations rather than in the sort. The paper times a C++
 implementation against Gurobi, so its ratio compares a different pair of
@@ -350,7 +354,8 @@ differentiable loss with a step size of order $1/\sqrt{t}$ and a penalty
 that may differ per example, is now part of Optora as
 [`transport_map`](../api/dro/continuous_wasserstein.md)
 ([#122](https://github.com/navidsharifi/optora/issues/122)). It ships in `v0.5.0`, and the reproduction
-now imports it. The recorded results come from the prototype run.
+now imports it. A rerun with `v0.5.1` gives the same results as the
+prototype run.
 
 <figure class="figure" markdown="span">
   ![Certificate of the WRM model and its test worst-case loss against the robustness level, on synthetic data and on MNIST](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/sinha2018_certifiable_robustness/figures/certificate-light.svg#only-light){ loading=lazy }
@@ -362,9 +367,9 @@ now imports it. The recorded results come from the prototype run.
 
 ## What the reproductions changed in Optora
 
-Eleven issues came out of these runs. Ten are closed, by the `v0.3.0`,
-`v0.4.0`, `v0.5.0` and `v0.5.1` releases or by changes to the
-documentation, and one is open.
+Eleven issues came out of these runs. All of them are closed, by the
+`v0.3.0`, `v0.4.0`, `v0.5.0` and `v0.5.1` releases or by changes to the
+documentation.
 
 | Issue | Found in | Change |
 | --- | --- | --- |
@@ -378,9 +383,11 @@ documentation, and one is open.
 | [#122](https://github.com/navidsharifi/optora/issues/122) | Sinha et al. | `transport_map` and `squared_distance` add the continuous Wasserstein adversary that the reproduction prototyped (`v0.5.0`). |
 | [#130](https://github.com/navidsharifi/optora/issues/130) | Bai et al. | `steepest_ascent`, `project_ball` and `first_order_sensitivity` add the constrained form of that adversary over a Wasserstein ball, with the exact projection for every threat model (`v0.5.0`). |
 | [#136](https://github.com/navidsharifi/optora/issues/136) | Sinha et al., Bai et al. | The wheel ships the PEP 561 `py.typed` marker, so type checkers read the annotations of `optora` instead of treating every symbol as `Any` (`v0.5.1`). |
-| [#138](https://github.com/navidsharifi/optora/issues/138) | Bai et al. | Open. Under `torch.func.vmap` over radii, `project_ball` copies the values of its `searchsorted` call at every bisection step. The result is exact, so only speed is affected. |
+| [#138](https://github.com/navidsharifi/optora/issues/138) | Bai et al. | Under `torch.func.vmap` over radii, PyTorch warns that `project_ball` passes a non-contiguous input to `searchsorted`. The copy comes from the batching rule of `searchsorted` and costs under 2% of the device time, and the docstring of `project_ball` and the formulations page now explain it. |
 
-The searches of #108 and #109 are described under
+Rerun with `v0.5.1`, the full simulation of Duchi and Namkoong takes 3,406
+seconds of GPU time instead of 13,777 with `v0.2.0`, and its claim values
+do not change. The searches of #108 and #109 are described under
 [Mathematical formulations](../formulations.md#tilt-solved-sets-and-the-bracketed-scalar-search).
 A component that a reproduction needs and Optora does not ship is
 prototyped in the reproductions repository first, and it is proposed here
@@ -399,9 +406,9 @@ python -m papers.ho2018_fast_bellman_updates.run --config papers/ho2018_fast_bel
 
 Every paper has a `smoke.toml` that runs in seconds on a CPU and a
 `full.toml` with the settings of the paper. The full runs recorded above
-took about three minutes on a CPU for Ho, Petrik and Wiesemann. The other
-six ran on a laptop GPU with 6 GB of memory and took between 2.2 hours
-for Mohajerin Esfahani and Kuhn and 16 hours for Bai et al. The networks
+all use `v0.5.1`. The run for Ho, Petrik and Wiesemann took 12 minutes on
+a CPU. The other six ran on a laptop GPU with 6 GB of memory and took
+between one hour for Duchi and Namkoong and 16 hours for Bai et al. The networks
 of Bai et al. come from RobustBench, which the `adversarial` extra
 installs.
 
