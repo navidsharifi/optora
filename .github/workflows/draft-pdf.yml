@@ -1,0 +1,35 @@
+name: Draft PDF
+
+# Builds the software paper in `paper/` with the journal's own toolchain and
+# uploads the PDF as an artifact, so a change that breaks the build is seen
+# on the pull request.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - paper/**
+      - .github/workflows/draft-pdf.yml
+  push:
+    branches:
+      - main
+    paths:
+      - paper/**
+      - .github/workflows/draft-pdf.yml
+
+permissions:
+  contents: read
+
+jobs:
+  paper:
+    name: paper draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: openjournals/openjournals-draft-action@master
+        with:
+          journal: joss
+          paper-path: paper/paper.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paper
+          path: paper/paper.pdf

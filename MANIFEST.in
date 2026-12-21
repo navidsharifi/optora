@@ -9,8 +9,10 @@ include README.md
 include pyproject.toml
 
 # Never ship the documentation, tutorials and examples, progress tracker,
-# built docs site, tests, or release tooling in a source distribution.
+# built docs site, tests, release tooling, or the software paper in a
+# source distribution.
 prune examples
+prune paper
 prune tutorials
 prune docs
 prune progress
