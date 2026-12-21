@@ -21,7 +21,7 @@ PyTorch operation on them would return. For an ambiguity set the inputs are
 
 | Input dtype | Computed in | Returned as | Accuracy | Tested by |
 | --- | --- | --- | --- | --- |
-| `float64` | `float64` | `float64` | The reference precision. It agrees with the independent LP and closed-form references within an absolute tolerance of $10^{-9}$. | `tests/dro/test_oracles.py` |
+| `float64` | `float64` | `float64` | The reference precision. It agrees with the independent LP and closed-form references within an absolute tolerance of $10^{-9}$. `MMDAmbiguitySet` with an ill-conditioned Gram matrix is less accurate, as described in the exceptions below. | `tests/dro/test_oracles.py` |
 | `float32` | `float32` | `float32` | The result is within $128\,\varepsilon \cdot \max(\lvert v \rvert,\ \max \ell - \min \ell)$ of a float64 solve of the same inputs, where $v$ is the worst case. Typical errors are a few $\varepsilon$. `MMDAmbiguitySet` adds the condition number of its Gram matrix to the 128, as described in the exceptions below. | `tests/dro/test_ambiguity_set_device_dtype.py` |
 | `bfloat16` | `float32` | `bfloat16` | It is exactly the float32 result rounded once. | `tests/dro/test_ambiguity_set_device_dtype.py`, `tests/divergences/test_divergence_device_dtype.py` |
 | `float16` | `float32` | `float16` | It is exactly the float32 result rounded once. | as `bfloat16` |
@@ -79,7 +79,8 @@ fractions of its saturation radius.
     - **`PhiAmbiguitySet` with a `dual_solver`.** Its accuracy is set by
       that solver, in every dtype. Without one, which is the default, it is
       solved exactly and held to the same bounds as the other tilted sets.
-    - **`MMDAmbiguitySet` in float32.** Its float32 error is that of
+    - **`MMDAmbiguitySet` and the condition number of its Gram matrix.**
+      Its float32 error is that of
       factoring the Gram matrix $K$ in float32, so the bound is
       $(128 + \kappa(K))\,\varepsilon \cdot \max(\lvert v \rvert,\
       \max \ell - \min \ell)$, with $\kappa(K)$ the ratio of its largest to
@@ -99,6 +100,22 @@ fractions of its saturation radius.
       The gradient reaches a float32 `loss` through the cast. Forcing
       float64 inside the set would break the precision policy above and
       fail on accelerators without float64 support.
+
+      Float64 has the same limit at its own machine epsilon. The value is
+      within about `tol` times the loss spread only while
+      $\kappa(K)\,\varepsilon$ stays below `tol`, which for the default
+      $10^{-10}$ means $\kappa(K)$ up to about $5 \cdot 10^5$. Beyond
+      that the error can reach about $\kappa(K)\,\varepsilon$ times the
+      loss spread. The
+      [reproduction of Staib and Jegelka](examples/reproductions.md#dro-and-generalization-in-kernel-methods)
+      measured it on Gaussian Gram matrices of 10 standard normal points,
+      with $\kappa(K)$ between $2.9 \cdot 10^{10}$ and
+      $1.3 \cdot 10^{15}$. Against a reference in exact rational
+      arithmetic the float64 errors were $2.9 \cdot 10^{-9}$ to
+      $1.6 \cdot 10^{-4}$ of the loss spread, each at least two orders
+      of magnitude below that level. A kernel whose Gram matrix is better
+      conditioned on the support, such as the Laplacian, avoids the
+      problem.
 
       Second derivatives in float32 carry one more caveat. The Hessian is
       piecewise constant and jumps where the maximizer's support changes,

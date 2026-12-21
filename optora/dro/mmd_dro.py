@@ -636,13 +636,17 @@ class MMDAmbiguitySet(AmbiguitySet):
     as the second-order cone program it is, by a batched primal-dual
     interior-point method with Nesterov-Todd scaling (see the module
     docstring), to a relative duality gap of `tol` on the loss standardized
-    to unit spread. In float64 the value is within about `tol` times the
-    loss spread of the true worst case. In float32 the accuracy is set by
-    the Gram matrix instead. Factoring it in float32 costs up to about its
-    condition number $\kappa(K)$ in units of float32 epsilon, relative to
-    the loss spread, which for nearly coincident support points or a smooth
-    kernel can exceed the robust excess itself. Pass `nominal`, `gram`, and
-    `loss` in float64 when $\kappa(K)$ is large or the radius small. The
+    to unit spread. For a well-conditioned Gram matrix the value is then
+    within about `tol` times the loss spread of the true worst case. The
+    worst case depends on $K^{-1}$, however, and factoring $K$ costs up to
+    about its condition number $\kappa(K)$ in units of the machine epsilon
+    of the working dtype, relative to the loss spread. In float64 this can
+    exceed the default `tol` once $\kappa(K)$ is above about
+    $5 \cdot 10^5$. In float32 it can for every Gram matrix, and for nearly
+    coincident support points or a smooth kernel it can exceed the robust
+    excess itself. Pass `nominal`, `gram`, and `loss` in float64 when $\kappa(K)$
+    is large or the radius small, and when float64 is not enough, choose a
+    kernel whose Gram matrix is better conditioned on the support. The
     gradient still reaches a float32 `loss` through the cast (see
     `docs/numerics.md`). Each iteration factors one `(n, n)` matrix per
     batch element, and a few tens of iterations suffice for supports into

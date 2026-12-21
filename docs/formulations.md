@@ -14,7 +14,7 @@ kept short and code-first on purpose, so the derivations live here. The
 plots, and the [Examples](examples/index.md) show each component on its
 own in a short script. The
 [paper reproductions](examples/reproductions.md) rerun published
-experiments with the chi-square, total-variation and Wasserstein sets.
+experiments with several of these sets.
 Every figure on this page is rendered from the library when the site is
 built.
 
@@ -708,6 +708,11 @@ $e^{-\lVert x - y \rVert}$ is a good default. The Gaussian kernel is also
 characteristic, but its Gram matrix on clustered points is numerically
 singular, and the ball then contains, at zero discrepancy, every
 distribution that differs from the nominal along the null space of $K$.
+While $q \ge 0$ is inactive, the cone program returns the closed forms of
+Staib and Jegelka (2019, Lemmas 5.1 and 5.2). The
+[reproduction of that paper](examples/reproductions.md#dro-and-generalization-in-kernel-methods)
+checks this and measures how the accuracy depends on the condition number
+of $K$.
 
 <figure class="figure" markdown="span">
   ![The Laplacian Gram matrix and the exact MMD worst case against its closed-form bound](assets/figures/mmd-ball-light.svg#only-light){ loading=lazy }

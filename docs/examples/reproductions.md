@@ -39,6 +39,7 @@ an issue on the Optora tracker.
 | [Mohajerin Esfahani and Kuhn (2018)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/mohajerin2018_wasserstein_dro/README.md)[^mohajerin] | Mean-risk portfolio of Section 7.2 | [`WassersteinAmbiguitySet`](../api/dro/wasserstein_dro.md) | 3 of 3 |
 | [Sagawa, Koh, Hashimoto and Liang (2020)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/sagawa2020_group_dro/README.md)[^sagawa] | Waterbirds experiment of Section 3 | [`OnlineGroupDRO`](../api/dro/group_dro.md), [`group_losses`](../api/dro/group_dro.md) | 5 of 5 |
 | [Sinha, Namkoong and Duchi (2018)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/sinha2018_certifiable_robustness/README.md)[^sinha] | Synthetic data and MNIST of Section 4 | [`transport_map`](../api/dro/continuous_wasserstein.md), prototyped in the reproductions repository first ([#122](https://github.com/navidsharifi/optora/issues/122)) | 6 of 6 |
+| [Staib and Jegelka (2019)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/staib2019_kernel_dro/README.md)[^staib] | Kernel ridge regression of Section 6 and the worst case of Section 5 | [`MMDAmbiguitySet`](../api/dro/mmd_dro.md) | 2 of 4 |
 
 Each link opens the full report, with the setup, every deviation from the
 paper and the findings. The numbers below are taken from those reports as
@@ -365,9 +366,82 @@ prototype run.
   level $\hat\rho_n$ reached in training.</figcaption>
 </figure>
 
+### DRO and generalization in kernel methods
+
+Staib and Jegelka bound the worst-case risk over an MMD ball around the
+empirical distribution, and derive from the bound a regularizer for kernel
+ridge regression with a Gaussian kernel $k_\sigma$. For
+$f = \sum_i a_i k_\sigma(x_i, \cdot)$ it replaces the usual penalty
+$\lambda \lVert f \rVert_\sigma^2$ by
+
+$$
+\lambda \lVert f^2 \rVert_{\sigma/\sqrt 2}^2
+= \lambda\, \mathrm{tr}\big((D_a \tilde K)^4\big), \qquad
+\tilde K_{ij} = k_{\sqrt 2 \sigma}(x_i, x_j).
+$$
+
+Their Section 5 also gives the worst case in closed form when the support
+is fixed to the samples and the constraint $q \ge 0$ is inactive. This is
+the problem that `MMDAmbiguitySet` solves as a cone program.
+
+```python
+ambiguity_set = MMDAmbiguitySet(nominal, gram, radius)
+worst_case = ambiguity_set.worst_case_expectation(losses)
+```
+
+Two of the four claims reproduce. In the hard regime of Section 6, with 20
+samples and noise of standard deviation 1, the new regularizer lowers the
+best mean population RMSE by 0.0199 against the RKHS norm (0.0159 in the
+authors' notebook). In the easy regime, with 100 samples and noise of
+standard deviation 0.1, it is worse than the norm by 0.0026, where the
+notebook shows a gain of 0.0037. The report traces the difference to the
+authors' code. Its penalty takes an elementwise power where the formula
+has a matrix power, which gives $\lVert a \rVert_4^2$ for a Gaussian
+kernel. Fitted with that function the gain is 0.0038, so the left panel of
+Figure 1 reproduces with the function in the code and not with the
+regularizer that the paper derives. In the hard regime the two give
+similar gains. The run uses the sample sizes of the notebooks, 100 and 20,
+where Section 6 states $10^3$ and $10^2$.
+
+<figure class="figure" markdown="span">
+  ![Population RMSE against the regularization strength for the RKHS norm, the regularizer of the paper and the one of the authors' code, in the easy and the hard regime](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/staib2019_kernel_dro/figures/regularizers-light.svg#only-light){ loading=lazy }
+  ![Population RMSE against the regularization strength for the RKHS norm, the regularizer of the paper and the one of the authors' code, in the easy and the hard regime](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/staib2019_kernel_dro/figures/regularizers-dark.svg#only-dark){ loading=lazy }
+  <figcaption>Mean population RMSE with its 95% band, each strength divided by
+  the best one of its arm as in Figure 1 of the paper. The dotted lines
+  are the best values of the authors' notebooks.</figcaption>
+</figure>
+
+The other two claims compare `MMDAmbiguitySet` with the closed forms
+while $q \ge 0$ is inactive. For $K = aI + b \mathbf 1 \mathbf 1^\top$,
+the case of Lemma 5.2, the value equals the mean plus
+$\epsilon \sqrt{n \, \mathrm{Var} / a}$ to within $7.3 \cdot 10^{-12}$
+of the loss spread. For the Gaussian Gram matrix of 10 standard normal
+points, the case of Lemma 5.1, the error lies between $2.9 \cdot 10^{-9}$
+and $1.6 \cdot 10^{-4}$ of the loss spread, and four of the five
+instances miss the tolerance of $10^{-8}$. The cause is numerical. These
+matrices have condition numbers $\kappa(K)$ from $2.9 \cdot 10^{10}$ to
+$1.3 \cdot 10^{15}$, and the worst case depends on $K^{-1}$. Every
+error stays at least two orders of magnitude below
+$\kappa(K)\,\varepsilon$, with $\varepsilon$ the float64 machine epsilon
+and the reference computed in exact rational arithmetic. The tolerance had
+been taken from the docstring of `MMDAmbiguitySet`, which named the
+condition number only for float32. The docstring and
+[Numerical behaviour](../numerics.md) now state it for float64 as well
+([#150](https://github.com/navidsharifi/optora/issues/150)). In float32
+the error on these matrices is 2% to 8% of the loss spread, the case in
+which the documentation asks for float64 inputs.
+
+<figure class="figure" markdown="span">
+  ![Error of the MMD worst case against the closed forms of Lemma 5.1 and Lemma 5.2, against the condition number of the Gram matrix](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/staib2019_kernel_dro/figures/identities-light.svg#only-light){ loading=lazy }
+  ![Error of the MMD worst case against the closed forms of Lemma 5.1 and Lemma 5.2, against the condition number of the Gram matrix](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/staib2019_kernel_dro/figures/identities-dark.svg#only-dark){ loading=lazy }
+  <figcaption>Error relative to the loss spread for each instance. The float64
+  errors of Lemma 5.1 grow with the condition number, and those of
+  Lemma 5.2 stay near $10^{-12}$.</figcaption>
+</figure>
+
 ## What the reproductions changed in Optora
 
-Eleven issues came out of these runs. All of them are closed, by the
+Twelve issues came out of these runs. All of them are closed, by the
 `v0.3.0`, `v0.4.0`, `v0.5.0` and `v0.5.1` releases or by changes to the
 documentation.
 
@@ -384,6 +458,7 @@ documentation.
 | [#130](https://github.com/navidsharifi/optora/issues/130) | Bai et al. | `steepest_ascent`, `project_ball` and `first_order_sensitivity` add the constrained form of that adversary over a Wasserstein ball, with the exact projection for every threat model (`v0.5.0`). |
 | [#136](https://github.com/navidsharifi/optora/issues/136) | Sinha et al., Bai et al. | The wheel ships the PEP 561 `py.typed` marker, so type checkers read the annotations of `optora` instead of treating every symbol as `Any` (`v0.5.1`). |
 | [#138](https://github.com/navidsharifi/optora/issues/138) | Bai et al. | Under `torch.func.vmap` over radii, PyTorch warns that `project_ball` passes a non-contiguous input to `searchsorted`. The copy comes from the batching rule of `searchsorted` and costs under 2% of the device time, and the docstring of `project_ball` and the formulations page now explain it. |
+| [#150](https://github.com/navidsharifi/optora/issues/150) | Staib and Jegelka | The docstring of `MMDAmbiguitySet` and [Numerical behaviour](../numerics.md) state that the float64 accuracy also depends on the condition number of the Gram matrix, at up to about $\kappa(K)\,\varepsilon$ of the loss spread. |
 
 Rerun with `v0.5.1`, the full simulation of Duchi and Namkoong takes 3,406
 seconds of GPU time instead of 13,777 with `v0.2.0`, and its claim values
@@ -406,8 +481,8 @@ python -m papers.ho2018_fast_bellman_updates.run --config papers/ho2018_fast_bel
 
 Every paper has a `smoke.toml` that runs in seconds on a CPU and a
 `full.toml` with the settings of the paper. The full runs recorded above
-all use `v0.5.1`. The run for Ho, Petrik and Wiesemann took 12 minutes on
-a CPU. The other six ran on a laptop GPU with 6 GB of memory and took
+all use `v0.5.1`. The runs for Ho, Petrik and Wiesemann and for Staib and
+Jegelka took 12 and 3 minutes on a CPU. The other six ran on a laptop GPU with 6 GB of memory and took
 between one hour for Duchi and Namkoong and 16 hours for Bai et al. The networks
 of Bai et al. come from RobustBench, which the `adversarial` extra
 installs.
@@ -435,3 +510,6 @@ installs.
 [^sinha]: Aman Sinha, Hongseok Namkoong and John Duchi. Certifying some
     distributional robustness with principled adversarial training.
     *International Conference on Learning Representations*, 2018.
+[^staib]: Matthew Staib and Stefanie Jegelka. Distributionally robust
+    optimization and generalization in kernel methods. *Advances in Neural
+    Information Processing Systems 32*, pages 9134-9144, 2019.
