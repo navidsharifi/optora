@@ -8,6 +8,7 @@ from tools.docs import (
     GENERATED_NOTICE,
     MOVED_TUTORIALS,
     REPRODUCTIONS_PAGE,
+    REPRODUCTIONS_RESULTS,
     REPRODUCTIONS_TITLE,
     ExampleDoc,
     ModuleDoc,
@@ -31,6 +32,12 @@ NAVIGATION = (
     "  # END GENERATED API NAVIGATION\n"
     "]\n"
 )
+RESULTS_TABLE_PAGES = [
+    ROOT / "README.md",
+    ROOT / "docs" / "index.md",
+    ROOT / "docs" / "examples" / "index.md",
+    ROOT / "docs" / "examples" / REPRODUCTIONS_PAGE,
+]
 
 
 def write_example(root: Path, group: str, name: str, docstring: str) -> Path:
@@ -317,6 +324,13 @@ def test_reproductions_page_is_handwritten_and_survives_generation() -> None:
     assert text.startswith(f"# {REPRODUCTIONS_TITLE}\n")
     assert GENERATED_NOTICE not in text
     assert page not in outdated_documentation(ROOT)
+
+
+@pytest.mark.parametrize(
+    "page", RESULTS_TABLE_PAGES, ids=lambda page: page.relative_to(ROOT).as_posix()
+)
+def test_pages_link_the_reproductions_results_table(page: Path) -> None:
+    assert f"]({REPRODUCTIONS_RESULTS})" in page.read_text(encoding="utf-8")
 
 
 def test_generate_documentation_writes_example_pages_and_navigation(

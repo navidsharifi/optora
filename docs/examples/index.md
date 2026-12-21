@@ -70,7 +70,10 @@ fixes its tolerances before the full run.
 [Paper reproductions](reproductions.md) lists the papers, what each
 run found and what it changed in the library, and one
 [Colab notebook](https://colab.research.google.com/github/navidsharifi/optora-reproductions/blob/main/notebooks/reproductions.ipynb)
-holds every report with its recorded results.
+holds every report with its recorded results. The
+[results table](https://github.com/navidsharifi/optora-reproductions#results)
+of the repository lists every claim with the value from the paper, the
+reproduced value and whether it lies within the tolerance.
 
 ## Adding an example
 
