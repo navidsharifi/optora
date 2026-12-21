@@ -275,7 +275,8 @@ def test_cressie_read_maximizer_is_feasible_and_attains_the_value(
     assert float(candidate.sum()) == pytest.approx(1.0, abs=1e-12)
     assert divergence <= radius * (1.0 + 1e-9) + 1e-15
     assert divergence == pytest.approx(radius, rel=1e-6)
-    assert float(candidate @ loss.detach()) == pytest.approx(float(value), abs=1e-12)
+    attained = float(candidate @ loss.detach())
+    assert attained == pytest.approx(float(value.detach()), abs=1e-12)
 
 
 def test_cressie_read_saturates_to_the_maximum_loss_exactly() -> None:
