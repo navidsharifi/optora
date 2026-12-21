@@ -7,6 +7,23 @@ divergences, or ambiguity sets.
 > If Optora is useful for your work, please consider starring the repository.
 > It is the main way people discover the project.
 
+## Getting Help
+
+Questions, bug reports and feature requests all go to the
+[issue tracker](https://github.com/navidsharifi/optora/issues), which has
+a form for each. The tracker is the only support channel, so every answer
+stays public and searchable.
+
+A bug report is most useful with a short script that reproduces the
+problem, the result you expected, and the versions of Python, PyTorch and
+Optora. For a question, say what you are trying to compute and which page
+of the [documentation](https://navidsharifi.github.io/optora/) you have
+already read.
+
+Optora has one maintainer, so replies are on a best-effort basis. What
+counts as public API, and what may change between `0.x` releases, is
+stated in [`docs/stability.md`](docs/stability.md).
+
 ## Quick Start
 
 Clone your fork and install the development dependencies:
