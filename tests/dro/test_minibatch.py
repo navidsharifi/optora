@@ -577,7 +577,7 @@ class TestStochasticPhiDual:
                 value = dual(loss)
                 value.backward()
                 optimizer.step()
-                values.append(float(value))
+                values.append(float(value.detach()))
             return dual, values
 
         overflowing, _ = train(torch.expm1)
@@ -586,8 +586,8 @@ class TestStochasticPhiDual:
         assert torch.isnan(overflowing.lam)
         assert all(math.isfinite(value) for value in values)
         assert values[-1] < 1e-6 * values[0]
-        assert torch.isfinite(dual.lam) and float(dual.lam) > 1.0
-        assert torch.isfinite(dual.log_eta) and float(dual.log_eta) > 1.0
+        assert torch.isfinite(dual.lam) and dual.lam > 1.0
+        assert torch.isfinite(dual.log_eta) and dual.log_eta > 1.0
 
     def test_forward_and_backward_never_synchronize(
         self, host_sync_counter: Callable[[], Any]

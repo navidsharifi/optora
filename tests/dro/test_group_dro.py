@@ -862,7 +862,9 @@ def test_online_training_reaches_the_group_dro_minimax_solution() -> None:
     theta = torch.zeros((), dtype=DTYPE, requires_grad=True)
     adversary = OnlineGroupDRO(_uniform(), step_size=0.5)
     optimizer = torch.optim.SGD([theta], lr=0.05)
-    steps, averaged_theta, averaged_weights = 4000, 0.0, torch.zeros_like(targets)
+    steps = 4000
+    averaged_theta = torch.zeros((), dtype=DTYPE)
+    averaged_weights = torch.zeros_like(targets)
 
     for step in range(steps):
         group_loss = (theta - targets) ** 2
@@ -871,10 +873,10 @@ def test_online_training_reaches_the_group_dro_minimax_solution() -> None:
         adversary(group_loss).backward()
         optimizer.step()
         if step >= steps // 2:
-            averaged_theta += float(theta) / (steps - steps // 2)
+            averaged_theta += theta.detach() / (steps - steps // 2)
             averaged_weights += adversary.weights / (steps - steps // 2)
 
-    assert averaged_theta == pytest.approx(0.5, abs=1e-2)
+    assert float(averaged_theta) == pytest.approx(0.5, abs=1e-2)
     worst_group_risk = float(((averaged_theta - targets) ** 2).max())
     assert worst_group_risk == pytest.approx(1.5**2, rel=1e-3)
     torch.testing.assert_close(

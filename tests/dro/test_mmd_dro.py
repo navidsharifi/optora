@@ -390,11 +390,9 @@ def test_radius_gradient_matches_the_oracle(fraction: float) -> None:
 
     build(problem, radius).worst_case_expectation(problem.loss).backward()
 
-    step = 1e-6 * problem.diameter
-    expected = (
-        problem.reference(float(radius) + step)
-        - problem.reference(float(radius) - step)
-    ) / (2.0 * step)
+    center, step = float(radius.detach()), 1e-6 * problem.diameter
+    difference = problem.reference(center + step) - problem.reference(center - step)
+    expected = difference / (2.0 * step)
     assert radius.grad is not None
     assert float(radius.grad) == pytest.approx(expected, rel=1e-5, abs=1e-7)
     assert float(radius.grad) > 0.0
@@ -653,7 +651,7 @@ def test_an_unconverged_budget_still_returns_a_distribution() -> None:
     value.backward()
 
     assert loss.grad is not None
-    assert math.isfinite(float(value))
+    assert torch.isfinite(value)
     assert float(loss.grad.sum()) == pytest.approx(1.0, abs=1e-12)
     assert float(loss.grad.min()) >= 0.0
 
