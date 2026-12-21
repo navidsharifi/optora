@@ -164,10 +164,11 @@ Optora has not been cited yet, so the evidence offered here is
 reproducibility. A separate repository [@optora_reproductions] reruns
 experiments from eight published papers [@bai2023; @duchi2019; @ho2018;
 @levy2020; @mohajerin2018; @sagawa2020; @sinha2018; @staib2019] with the
-released package and its public interface only. Each paper is reduced to numbered
-claims, and the value reported in the paper and a tolerance are committed
-before the full run. With version 0.5.1, 29 of the 34 claims fall within
-their tolerance, and the reports document where the other five differ.
+released package and its public interface only. Each paper is reduced to
+numbered claims, and the value reported in the paper and a tolerance are
+committed before the full run. With version 0.5.1, 29 of the 34 claims
+fall within their tolerance, and the reports document where the other
+five differ.
 The result records, the configurations and a notebook that reruns every
 experiment are public, so each entry of the results table can be
 regenerated.
@@ -177,8 +178,9 @@ them, and all are closed by the releases from 0.3.0 to 0.5.1 or by
 changes to the documentation. One of them replaced the bisection of the
 chi-square set by an exact solve from one sort. Between versions 0.2.0
 and 0.5.1 the GPU time of the full simulation of @duchi2019 fell from
-13,777 to 3,406 seconds, with unchanged claim values. The two continuous Wasserstein adversaries were prototyped in
-reproductions before they entered the library in version 0.5.0.
+13,777 to 3,406 seconds, with unchanged claim values. The two continuous
+Wasserstein adversaries were prototyped in reproductions before they
+entered the library in version 0.5.0.
 
 Optora is installable from the Python Package Index, and its releases are
 archived on Zenodo under a concept DOI. The documentation site measures
