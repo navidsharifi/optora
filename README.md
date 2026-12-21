@@ -97,8 +97,13 @@ subpackage that defines them.
 - **Paper reproductions:** published DRO experiments rerun with the
   released package, each claim compared with a tolerance fixed before the
   run, in
-  [`optora-reproductions`](https://github.com/navidsharifi/optora-reproductions)
-  ([Colab notebook](https://colab.research.google.com/github/navidsharifi/optora-reproductions/blob/main/notebooks/reproductions.ipynb)).
+  [`optora-reproductions`](https://github.com/navidsharifi/optora-reproductions).
+  Its
+  [results table](https://github.com/navidsharifi/optora-reproductions#results)
+  lists every claim with the paper value, the reproduced value, the
+  tolerance and the Optora version, and one
+  [Colab notebook](https://colab.research.google.com/github/navidsharifi/optora-reproductions/blob/main/notebooks/reproductions.ipynb)
+  holds every report.
 - **API reference:** built with Zensical from source docstrings, see
   [`docs/`](docs/index.md).
 - **Benchmarks:** latency, scaling, batched throughput, host

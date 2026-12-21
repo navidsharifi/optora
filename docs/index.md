@@ -285,9 +285,11 @@ per-sample loss and step any `torch.optim` optimizer, as the
 show each component in a short script, the
 [Tutorials](tutorials/index.md) combine them in longer experiments, and
 the [paper reproductions](examples/reproductions.md) rerun published
-results, with one
+results. Their
+[results table](https://github.com/navidsharifi/optora-reproductions#results)
+compares every claim with its tolerance, and one
 [Colab notebook](https://colab.research.google.com/github/navidsharifi/optora-reproductions/blob/main/notebooks/reproductions.ipynb)
-that holds every report.
+holds every report.
 
 ## Imports
 

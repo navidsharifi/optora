@@ -62,6 +62,8 @@ python examples/01_divergences/01_phi_divergences.py
 REPRODUCTIONS_TITLE = "Paper reproductions"
 REPRODUCTIONS_PAGE = "reproductions.md"
 """Hand-written page under `docs/examples/`, linked after the example groups."""
+REPRODUCTIONS_RESULTS = "https://github.com/navidsharifi/optora-reproductions#results"
+"""Results table of the reproductions repository, generated from its records."""
 EXAMPLES_OVERVIEW_REPRODUCTIONS = f"""\
 ## {REPRODUCTIONS_TITLE}
 
@@ -73,7 +75,10 @@ fixes its tolerances before the full run.
 [{REPRODUCTIONS_TITLE}]({REPRODUCTIONS_PAGE}) lists the papers, what each
 run found and what it changed in the library, and one
 [Colab notebook](https://colab.research.google.com/github/navidsharifi/optora-reproductions/blob/main/notebooks/reproductions.ipynb)
-holds every report with its recorded results.
+holds every report with its recorded results. The
+[results table]({REPRODUCTIONS_RESULTS})
+of the repository lists every claim with the value from the paper, the
+reproduced value and whether it lies within the tolerance.
 """
 EXAMPLES_OVERVIEW_OUTRO = """\
 ## Adding an example

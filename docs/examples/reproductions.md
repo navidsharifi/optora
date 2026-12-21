@@ -42,7 +42,7 @@ an issue on the Optora tracker.
 
 Each link opens the full report, with the setup, every deviation from the
 paper and the findings. The numbers below are taken from those reports as
-of 1 December 2026. The
+of 21 December 2026, after the rerun with `v0.5.1`. The
 [results table](https://github.com/navidsharifi/optora-reproductions#results)
 of the repository is generated from the result records and stays the
 reference for every value. The figures below are those of the reports.
