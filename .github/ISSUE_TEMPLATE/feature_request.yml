@@ -1,0 +1,26 @@
+name: Feature request
+description: A divergence, ambiguity set, estimator or solver that Optora does not provide yet.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What is missing
+      description: The problem you want to solve and why the current components do not cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference
+      description: The paper, section or equation that defines the method, if there is one.
+    validations:
+      required: false
+  - type: textarea
+    id: interface
+    attributes:
+      label: Proposed interface
+      description: A short sketch of how you would like to call it. It is rendered as Python, so no code fence is needed.
+      render: python
+    validations:
+      required: false

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://navidsharifi.github.io/optora/
+    about: Formulations, the API reference, examples and tutorials.

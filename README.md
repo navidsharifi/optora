@@ -115,6 +115,10 @@ subpackage that defines them.
   [`docs/positioning.md`](docs/positioning.md).
 - **API stability:** what counts as public API and what may change during
   `0.x`: [`docs/stability.md`](docs/stability.md).
+- **Questions and bug reports:** the
+  [issue tracker](https://github.com/navidsharifi/optora/issues) is the
+  support channel, see
+  [Getting Help](CONTRIBUTING.md#getting-help) for what to include.
 - **Contributing:** development workflow, coding style, and the PR
   checklist live in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
