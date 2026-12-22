@@ -19,7 +19,7 @@ class EntropicTransportDivergence(Divergence):
     For a reference distribution `q` and a candidate `p` on a shared finite
     support with ground cost $C$, a regularization strength $\epsilon > 0$,
     and a reference measure $\nu$ on the support, the Sinkhorn distance of
-    Wang, Gao and Xie (2025) is
+    Wang, Gao and Xie (2026) is
 
     $$
     \mathcal{W}_\epsilon(q, p) = \min_{\gamma \in \Gamma(q, p)}
