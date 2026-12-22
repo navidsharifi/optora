@@ -606,7 +606,7 @@ def sinkhorn_dual_minimum(
 
     Returns:
         The dual minimum, equal to the Sinkhorn worst case by strong
-        duality (Wang, Gao and Xie 2025, Theorem 3.1).
+        duality (Wang, Gao and Xie 2026, Theorem 3.1).
     """
     reachable = kernel[nominal > 0.0].sum(axis=0) > 0.0
     spread = float(loss[reachable].max() - loss[reachable].min())

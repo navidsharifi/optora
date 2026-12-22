@@ -10,7 +10,7 @@ typically a point where two of them cross. An outer method with a
 gradient-norm stopping rule never stops there, and a fixed-step gradient
 method oscillates around the kink indefinitely.
 
-Sinkhorn DRO (Wang, Gao and Xie 2025) replaces the Wasserstein distance by
+Sinkhorn DRO (Wang, Gao and Xie 2026) replaces the Wasserstein distance by
 its entropic regularization. Its worst case is an exponential tilt, a
 smooth function of the loss whose first and second derivatives Optora
 computes exactly, and a single parameter $\epsilon$ controls how far the
@@ -242,7 +242,7 @@ always shows the output of the current code.
 ## References
 
 - Jie Wang, Rui Gao and Yao Xie, "Sinkhorn Distributionally Robust
-  Optimization", *Operations Research*, 2025 (arXiv:2109.11926).
+  Optimization", *Operations Research* 74(3), 2026 (arXiv:2109.11926).
 - Marco Cuturi, "Sinkhorn Distances: Lightspeed Computation of Optimal
   Transport", *Advances in Neural Information Processing Systems* 26, 2013.
 - Peyman Mohajerin Esfahani and Daniel Kuhn, "Data-Driven Distributionally

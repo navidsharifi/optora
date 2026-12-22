@@ -621,7 +621,7 @@ be captured in a CUDA graph.
 
 ### `SinkhornAmbiguitySet`
 
-Sinkhorn DRO (Wang, Gao, and Xie, 2025) replaces the Wasserstein distance
+Sinkhorn DRO (Wang, Gao, and Xie, 2026) replaces the Wasserstein distance
 with its entropic regularization, taken relative to a reference measure
 $\nu$ on the support (the counting measure by default). On a finite
 support the Sinkhorn ball is a mixture of KL balls with one shared budget,
@@ -655,7 +655,7 @@ temperature, so the bracketed bisection used for KL pins it exactly.
 
 With a zero cost every row is $\nu$, and the set is the KL ball of radius
 $\mathrm{radius}/\epsilon$ around $\nu$. As $\epsilon \to 0$ the dual tends
-to the Wasserstein-DRO dual (Wang, Gao, and Xie, 2025). Azizian, Iutzeler,
+to the Wasserstein-DRO dual (Wang, Gao, and Xie, 2026). Azizian, Iutzeler,
 and Malick (2023) also regularize the objective. That variant returns a
 penalized value rather than a worst-case expectation and is not
 implemented.

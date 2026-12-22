@@ -16,7 +16,7 @@ _NEAR_EXCESS_FLOOR = math.expm1(-2.0 * _LARGE_DIVERGENCE)
 
 
 class SinkhornAmbiguitySet(TiltedAmbiguitySet):
-    r"""Sinkhorn-distance ball for Sinkhorn DRO (Wang, Gao and Xie 2025).
+    r"""Sinkhorn-distance ball for Sinkhorn DRO (Wang, Gao and Xie 2026).
 
     The Sinkhorn ball around the nominal $\hat P$ with entropic strength
     $\epsilon$, reference measure $\nu$, and ground cost $C$ is

@@ -10,7 +10,7 @@ functions is minimized where two of them cross. An outer method that
 relies on a gradient-norm stopping test then never stops, and a fixed-step
 gradient method oscillates around the kink indefinitely.
 
-Sinkhorn DRO (Wang, Gao and Xie 2025) replaces the Wasserstein distance by
+Sinkhorn DRO (Wang, Gao and Xie 2026) replaces the Wasserstein distance by
 its entropic regularization with strength epsilon. On a finite support the
 ball becomes a mixture of KL balls with one shared budget, one around each
 row of the Gibbs kernel Q_ij proportional to exp(-c_ij / epsilon). Its
@@ -54,7 +54,7 @@ so every kink in the Wasserstein objective comes from the ambiguity set.
 
 References:
     Jie Wang, Rui Gao and Yao Xie, "Sinkhorn Distributionally Robust
-    Optimization", Operations Research, 2025 (arXiv:2109.11926).
+    Optimization", Operations Research 74(3), 2026 (arXiv:2109.11926).
     Marco Cuturi, "Sinkhorn Distances: Lightspeed Computation of Optimal
     Transport", NeurIPS, 2013.
     Peyman Mohajerin Esfahani and Daniel Kuhn, "Data-Driven
