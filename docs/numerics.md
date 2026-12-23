@@ -21,7 +21,7 @@ PyTorch operation on them would return. For an ambiguity set the inputs are
 
 | Input dtype | Computed in | Returned as | Accuracy | Tested by |
 | --- | --- | --- | --- | --- |
-| `float64` | `float64` | `float64` | The reference precision. It agrees with the independent LP and closed-form references within an absolute tolerance of $10^{-9}$. `MMDAmbiguitySet` with an ill-conditioned Gram matrix is less accurate, as described in the exceptions below. | `tests/dro/test_oracles.py` |
+| `float64` | `float64` | `float64` | The reference precision. It agrees with the independent LP and closed-form references within an absolute tolerance of $10^{-9}$. `MMDAmbiguitySet` with an ill-conditioned Gram matrix is less accurate, as described in the exceptions below. | `tests/dro/test_oracles.py`, `tests/dro/test_mmd_dro.py` |
 | `float32` | `float32` | `float32` | The result is within $128\,\varepsilon \cdot \max(\lvert v \rvert,\ \max \ell - \min \ell)$ of a float64 solve of the same inputs, where $v$ is the worst case. Typical errors are a few $\varepsilon$. `MMDAmbiguitySet` adds the condition number of its Gram matrix to the 128, as described in the exceptions below. | `tests/dro/test_ambiguity_set_device_dtype.py` |
 | `bfloat16` | `float32` | `bfloat16` | It is exactly the float32 result rounded once. | `tests/dro/test_ambiguity_set_device_dtype.py`, `tests/divergences/test_divergence_device_dtype.py` |
 | `float16` | `float32` | `float16` | It is exactly the float32 result rounded once. | as `bfloat16` |
@@ -113,9 +113,10 @@ fractions of its saturation radius.
       $1.3 \cdot 10^{15}$. Against a reference in exact rational
       arithmetic the float64 errors were $2.9 \cdot 10^{-9}$ to
       $1.6 \cdot 10^{-4}$ of the loss spread, each at least two orders
-      of magnitude below that level. A kernel whose Gram matrix is better
-      conditioned on the support, such as the Laplacian, avoids the
-      problem.
+      of magnitude below that level. The test suite checks the bound on
+      such matrices against the same exact reference. A kernel whose Gram
+      matrix is better conditioned on the support, such as the Laplacian,
+      avoids the problem.
 
       Second derivatives in float32 carry one more caveat. The Hessian is
       piecewise constant and jumps where the maximizer's support changes,
