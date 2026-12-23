@@ -1,13 +1,16 @@
 r"""Tests for `MMDAmbiguitySet`.
 
-The worst case over an MMD ball is a second-order cone program, so every
-value here is refereed by `tests.dro.oracles.mmd_worst_case`, which solves
-the same primal with Clarabel, an interior-point implementation that shares
-no code with optora's. Grams are Laplacian, $e^{-\lVert x - y \rVert}$,
-which is positive definite on distinct points and well conditioned; a
-duplicated point makes one singular on purpose. Values are compared in units
-of the loss spread, since the set solves the program on the standardized
-loss to a relative duality gap of `tol`.
+The worst case over an MMD ball is a second-order cone program, so values
+are refereed by `tests.dro.oracles.mmd_worst_case`, which solves the same
+primal with Clarabel, an interior-point implementation that shares no code
+with optora's. Grams are Laplacian, $e^{-\lVert x - y \rVert}$, which is
+positive definite on distinct points and well conditioned; a duplicated
+point makes one singular on purpose. The float64 accuracy on ill-conditioned
+Gaussian Grams is refereed instead by `tests.dro.oracles.mmd_closed_form`,
+which is exact in rational arithmetic, since Clarabel would round as much as
+optora there. Values are compared in units of the loss spread, since the set
+solves the program on the standardized loss to a relative duality gap of
+`tol`.
 """
 
 import math
@@ -24,7 +27,7 @@ from optora.core.dro_base import AmbiguitySet
 from optora.divergences.mmd import MMDDivergence
 from optora.dro import mmd_dro
 from optora.dro.mmd_dro import MMDAmbiguitySet
-from tests.dro.oracles import mmd_worst_case
+from tests.dro.oracles import mmd_closed_form, mmd_worst_case
 
 DTYPE = torch.float64
 
@@ -529,6 +532,78 @@ def condition_number(gram: torch.Tensor) -> float:
     """Return the spectral condition number of a positive definite Gram."""
     eigenvalues = torch.linalg.eigvalsh(gram)
     return float(eigenvalues[-1] / eigenvalues[0])
+
+
+# Seeds whose Gaussian Gram has a condition number between 3e10 and 9.4e14,
+# the range of the reproduction. Seed 1 is left out: its condition number is
+# 8e16, beyond the reciprocal of the float64 epsilon, where the Gram is
+# numerically singular and the bound below says nothing.
+CLOSED_FORM_SEEDS = (0, 2, 3, 4, 7)
+
+
+def closed_form_problem(
+    kernel: str, seed: int
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Return a uniform nominal, a Gram on 10 standard normal points, a loss.
+
+    The Gaussian Gram $e^{-(x - y)^2 / 2}$ on such points is the instance of
+    Staib and Jegelka (2019, Section 5), with a condition number far above
+    $10^7$. The Laplacian Gram on the same points is well conditioned.
+    """
+    size = 10
+    generator = np.random.default_rng(seed)
+    points = generator.normal(size=size)
+    distance = np.abs(points[:, None] - points[None, :])
+    gram = np.exp(-0.5 * distance**2) if kernel == "gaussian" else np.exp(-distance)
+    loss = generator.normal(size=size)
+    nominal = np.full(size, 1.0 / size)
+    return (
+        torch.tensor(nominal, dtype=DTYPE),
+        torch.tensor(gram, dtype=DTYPE),
+        torch.tensor(loss, dtype=DTYPE),
+    )
+
+
+def test_closed_form_reference_agrees_with_the_cone_oracle() -> None:
+    nominal, gram, loss = closed_form_problem("laplacian", 0)
+    closed = mmd_closed_form(nominal.numpy(), gram.numpy(), loss.numpy())
+    radius = 0.5 * closed.largest_radius
+
+    reference = mmd_worst_case(nominal.numpy(), gram.numpy(), loss.numpy(), radius)
+
+    expected = closed.mean + radius * closed.slope
+    assert reference == pytest.approx(expected, abs=ORACLE_TOLERANCE * spread(loss))
+
+
+@pytest.mark.parametrize("seed", CLOSED_FORM_SEEDS)
+@pytest.mark.parametrize("kernel", ["laplacian", "gaussian"])
+def test_float64_error_is_bounded_by_the_gram_condition_number(
+    kernel: str, seed: int
+) -> None:
+    # Found by the Staib and Jegelka (2019) reproduction (#150): on Gaussian
+    # Grams of 10 standard normal points the float64 worst case missed the
+    # exact closed form by up to 1.6e-4 of the loss spread, far above `tol`,
+    # because it depends on K^{-1}. The documented bound is about `tol` plus
+    # kappa(K) eps. On these Gaussian Grams the errors reach 2.4e-4 of the
+    # loss spread and at most 6e-3 of the kappa term, and on the Laplacian
+    # Grams they stay near 1e-11.
+    nominal, gram, loss = closed_form_problem(kernel, seed)
+    condition = condition_number(gram)
+    closed = mmd_closed_form(nominal.numpy(), gram.numpy(), loss.numpy())
+    radii = torch.tensor([0.1, 0.5, 0.9], dtype=DTYPE) * closed.largest_radius
+    if kernel == "gaussian":
+        assert 1e7 < condition < 1.0 / torch.finfo(DTYPE).eps
+    else:
+        assert condition < 1e4
+
+    values = MMDAmbiguitySet(nominal, gram, radii).worst_case_expectation(
+        loss.expand(3, -1)
+    )
+
+    expected = closed.mean + radii * closed.slope
+    errors = torch.abs(values - expected) / spread(loss)
+    bound = ORACLE_TOLERANCE + condition * torch.finfo(DTYPE).eps
+    assert float(errors.max()) <= bound
 
 
 @pytest.mark.parametrize("bandwidth", [0.1, 0.2, 1.0])

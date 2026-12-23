@@ -33,6 +33,10 @@ Three families of reference are used:
   `scipy.optimize.brentq`.
 - A second-order cone program (`mmd_worst_case`) solved by Clarabel's
   interior-point method, an implementation independent of optora's.
+- An MMD closed form in exact rational arithmetic
+  (`mmd_closed_form`), valid while $q \ge 0$ is inactive. It carries no
+  rounding error from the Gram matrix, so it can referee an
+  ill-conditioned one, where Clarabel would be as inaccurate as optora.
 
 `penalized_chi_square_value` solves the primal of
 `optora.dro.PenalizedChiSquareDRO`, which subtracts a divergence penalty
@@ -44,6 +48,9 @@ on the highest-loss scenarios and the worst case is simply `max(loss)`,
 as a separate branch rather than as a numerical limit.
 """
 
+import math
+from dataclasses import dataclass
+from fractions import Fraction
 from typing import Final
 
 import clarabel
@@ -571,6 +578,107 @@ def mmd_worst_case(nominal: Array, gram: Array, loss: Array, radius: float) -> f
     if str(solution.status) not in {"Solved", "AlmostSolved"}:
         raise RuntimeError(f"Clarabel failed: {solution.status}")
     return low + spread * float(-solution.obj_val)
+
+
+@dataclass(frozen=True)
+class MMDClosedForm:
+    r"""The MMD worst case $\bar\ell + \epsilon\, s$ for $\epsilon$ up to a bound.
+
+    Attributes:
+        mean: Nominal expectation $\bar\ell = p^\top \ell$.
+        slope: Slope $s$ of the worst case in the radius $\epsilon$.
+        largest_radius: Largest radius at which the maximizer stays
+            nonnegative, so that the closed form is the worst case.
+    """
+
+    mean: float
+    slope: float
+    largest_radius: float
+
+
+def _solve_exact(
+    matrix: list[list[Fraction]], columns: list[list[Fraction]]
+) -> list[list[Fraction]]:
+    """Solve `matrix @ x = column` for every column by Gauss-Jordan elimination.
+
+    Args:
+        matrix: Nonsingular square matrix of rationals.
+        columns: Right-hand sides, each as long as `matrix`.
+
+    Returns:
+        One solution per right-hand side.
+
+    Raises:
+        ValueError: If `matrix` is singular.
+    """
+    size = len(matrix)
+    rows = [matrix[i] + [column[i] for column in columns] for i in range(size)]
+    for pivot in range(size):
+        best = max(range(pivot, size), key=lambda row: abs(rows[row][pivot]))
+        if rows[best][pivot] == 0:
+            raise ValueError("the Gram matrix is singular")
+        rows[pivot], rows[best] = rows[best], rows[pivot]
+        head = rows[pivot][pivot]
+        rows[pivot] = [entry / head for entry in rows[pivot]]
+        for row in range(size):
+            factor = rows[row][pivot]
+            if row != pivot and factor != 0:
+                rows[row] = [
+                    entry - factor * lead
+                    for entry, lead in zip(rows[row], rows[pivot], strict=True)
+                ]
+    return [[rows[i][size + j] for i in range(size)] for j in range(len(columns))]
+
+
+def mmd_closed_form(nominal: Array, gram: Array, loss: Array) -> MMDClosedForm:
+    r"""Evaluate the MMD worst case in closed form, in exact rational arithmetic.
+
+    Without the constraint $q \ge 0$, the problem
+    $\max \{\ell^\top q : \mathbf 1^\top q = 1,\ \lVert q - p \rVert_K \le
+    \epsilon\}$ has the solution of Staib and Jegelka (2019, Lemma 5.1),
+
+    $$
+    p^\top \ell + \epsilon \sqrt{\ell^\top K^{-1} \ell
+        - (\mathbf 1^\top K^{-1} \ell)^2 / \mathbf 1^\top K^{-1} \mathbf 1},
+    $$
+
+    with maximizer $p + \epsilon\, r / s$, where
+    $r = K^{-1}(\ell - \lambda \mathbf 1)$ and
+    $\lambda = \mathbf 1^\top K^{-1} \ell / \mathbf 1^\top K^{-1} \mathbf 1$.
+    It is the worst case over the MMD ball as long as that maximizer is
+    nonnegative, which holds up to
+    $\epsilon = s \min_{r_i < 0} p_i / \lvert r_i \rvert$.
+
+    Every float64 entry is a rational number, so $K^{-1}\ell$ and
+    $K^{-1}\mathbf 1$ are exact and the only rounding is the final square
+    root. The value therefore does not depend on the condition number of
+    $K$.
+
+    Args:
+        nominal: Reference distribution of shape `(n,)`, positive.
+        gram: Symmetric positive definite Gram matrix of shape `(n, n)`.
+        loss: Per-scenario losses of shape `(n,)`, not all equal.
+
+    Returns:
+        The nominal expectation, the slope, and the largest valid radius.
+    """
+    weights = [Fraction(value) for value in _as_float64(nominal).tolist()]
+    values = [Fraction(value) for value in _as_float64(loss).tolist()]
+    matrix = [[Fraction(value) for value in row] for row in _as_float64(gram).tolist()]
+    ones = [Fraction(1)] * len(values)
+    inverse_loss, inverse_ones = _solve_exact(matrix, [values, ones])
+    loss_mass = sum(inverse_loss, Fraction(0))
+    ones_mass = sum(inverse_ones, Fraction(0))
+    level = loss_mass / ones_mass
+    squared_slope = (
+        sum((v * w for v, w in zip(values, inverse_loss, strict=True)), Fraction(0))
+        - loss_mass * level
+    )
+    direction = [a - level * b for a, b in zip(inverse_loss, inverse_ones, strict=True)]
+    slope = math.sqrt(squared_slope)
+    limit = min(w / -r for w, r in zip(weights, direction, strict=True) if r < 0)
+    mean = sum((w * v for w, v in zip(weights, values, strict=True)), Fraction(0))
+    return MMDClosedForm(float(mean), slope, slope * float(limit))
 
 
 def penalized_chi_square_value(nominal: Array, loss: Array, penalty: float) -> float:
