@@ -34,6 +34,7 @@ an issue on the Optora tracker.
 | --- | --- | --- | --- |
 | [Bai, He, Jiang and Obłój (2023)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/bai2023_wasserstein_robustness/README.md)[^bai] | CIFAR-10 attacks and bounds of Section 6 | [`steepest_ascent`, `project_ball`, `first_order_sensitivity`](../api/dro/continuous_wasserstein.md), prototyped in the reproductions repository first ([#130](https://github.com/navidsharifi/optora/issues/130)) | 7 of 7 |
 | [Duchi and Namkoong (2019)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/duchi2019_variance_regularization/README.md)[^duchi] | Simulation of Section 5.2 | [`ChiSquareAmbiguitySet`](../api/dro/phi_dro.md) | 2 of 3 |
+| [Hashimoto, Srivastava, Namkoong and Liang (2018)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/hashimoto2018_fairness_without_demographics/README.md)[^hashimoto] | Repeated loss minimization of Section 5.1 and the median estimate of Section 4.2 | [`ChiSquareAmbiguitySet`](../api/dro/phi_dro.md) | 1 of 4 |
 | [Ho, Petrik and Wiesemann (2018)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/ho2018_fast_bellman_updates/README.md)[^ho] | Robust Bellman update of Section 5 under an $L_1$ ambiguity set | [`TotalVariationAmbiguitySet`](../api/dro/phi_dro.md) | 1 of 2 |
 | [Levy, Carmon, Duchi and Sidford (2020)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/levy2020_large_scale_dro/README.md)[^levy] | Digits experiment of Section 7 | [`CVaRAmbiguitySet`](../api/dro/phi_dro.md), [`ChiSquareAmbiguitySet`](../api/dro/phi_dro.md), [`PenalizedChiSquareDRO`](../api/dro/phi_dro.md) | 3 of 4 |
 | [Mohajerin Esfahani and Kuhn (2018)](https://github.com/navidsharifi/optora-reproductions/blob/main/papers/mohajerin2018_wasserstein_dro/README.md)[^mohajerin] | Mean-risk portfolio of Section 7.2 | [`WassersteinAmbiguitySet`](../api/dro/wasserstein_dro.md) | 3 of 3 |
@@ -43,7 +44,7 @@ an issue on the Optora tracker.
 
 Each link opens the full report, with the setup, every deviation from the
 paper and the findings. The numbers below are taken from those reports as
-of 21 December 2026, after the rerun with `v0.5.1`. The
+of 24 December 2026, after the rerun with `v0.5.1`. The
 [results table](https://github.com/navidsharifi/optora-reproductions#results)
 of the repository is generated from the result records and stays the
 reference for every value. The figures below are those of the reports.
@@ -153,6 +154,84 @@ set has such kinks.
   <figcaption>Mean robust risk over mean ERM risk at $n = 100$. The band is the
   tolerance around the value of the paper, which lies between the
   line-search method and the exact minimizer at every noise level.</figcaption>
+</figure>
+
+### Fairness without demographics
+
+Hashimoto, Srivastava, Namkoong and Liang study a service that refits its
+model while users arrive and leave. A group that the model serves badly
+loses users, so its share of the next training sample falls, and under ERM
+this can repeat until the model ignores the group. They train instead on
+the worst-case risk over a chi-square ball around the empirical
+distribution, which bounds the risk of every group of proportion at least
+$\alpha_{\min}$ without group labels. Their Eq. (5) writes this risk in
+dual form,
+
+$$
+\mathcal{R}_{\mathrm{dual}}(\theta; \eta)
+= C \, \mathbb{E}_{\hat{P}}\big[(\ell(\theta; Z) - \eta)_+^2\big]^{1/2} + \eta,
+\qquad C = \big(2 (1/\alpha_{\min} - 1)^2 + 1\big)^{1/2}.
+$$
+
+Minimized over $\eta$, this is the worst case over the ball
+$D_{\chi^2}(Q \,\|\, \hat{P}) \le r$ with $\sqrt{1 + r} = C$, so the
+radius is $r = 2 (1/\alpha_{\min} - 1)^2$, which is 32 at
+$\alpha_{\min} = 0.2$. `ChiSquareAmbiguitySet` computes that minimum
+exactly, so the reproduction trains no dual variable.
+
+```python
+radius = 2.0 * (1.0 / alpha_min - 1.0) ** 2
+ambiguity_set = ChiSquareAmbiguitySet(nominal, radius=radius)
+loss = ambiguity_set.worst_case_expectation(losses)
+```
+
+One of the four claims reproduces. On the two-group task of Section 5.1,
+the DRO arm keeps the minority accuracy at 0.804 over rounds 450 to 499,
+against about 0.80 in Figure 5 of the paper, and keeps the two groups at
+equal size. Under ERM the minority shrinks to 3.1% of the users and its
+accuracy falls to 0.556, where Figure 5 shows about 0.665. The gap between
+the two methods is 0.247 against 0.135 in the paper, so the first claim
+holds in its direction and misses its tolerance of 0.0675 because the
+effect is larger. The setup follows the authors' code, and the report has
+not found why its ERM dynamics lose more of the minority.
+
+The authors' code does not minimize Eq. (5). It fixes $\eta = 0.95$ and
+minimizes $\mathbb{E}[(\ell - \eta)_+^2]$, and the reproduction runs this
+loss as a third arm. It gives the same dynamics as the exact worst case,
+with a minority accuracy of 0.800. The paper states 0.95 as the optimal
+$\eta$ of Eq. (5) at $\alpha_{\min} = 0.2$. At round 0 the minimizing
+$\eta$ is 0.830 on average over the 10 replicates, below the tolerance
+band from 0.85 to 1.05, and it stays near 0.83 over all 500 rounds. The
+two smaller radii found in the paper and in the code, 6 and 4, give 0.661
+and 0.617.
+
+<figure class="figure" markdown="span">
+  ![Minority accuracy and minority proportion over 500 rounds for ERM, the fixed-eta loss of the authors' code and Optora's chi-square DRO](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/hashimoto2018_fairness_without_demographics/figures/dynamics-light.svg#only-light){ loading=lazy }
+  ![Minority accuracy and minority proportion over 500 rounds for ERM, the fixed-eta loss of the authors' code and Optora's chi-square DRO](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/hashimoto2018_fairness_without_demographics/figures/dynamics-dark.svg#only-dark){ loading=lazy }
+  <figcaption>Minority accuracy and minority proportion, as medians over 10
+  replicates of a running mean over 50 rounds with the 10% to 90% band. The
+  crosses are the values read off Figure 5 of the paper at round
+  450.</figcaption>
+</figure>
+
+Trained once on a sample with a 1% minority, DRO reaches an accuracy of
+0.573 on that group, against about 0.78 in Figure 6 and a tolerance of
+0.05. The loss of the authors' code reaches 0.623 there, so the gap does
+not come from the exact worst case. A group of 1% also lies far below
+$\alpha_{\min} = 0.2$, the smallest proportion whose risk the ball
+bounds. DRO still improves on ERM, by 0.036 at a 1% minority and by 0.140
+at 5%. The fourth claim reproduces. For a median estimate with a 10%
+minority, ERM returns $-0.973$, next to the majority, and DRO at the radius
+of Eq. (5) returns $-0.056$, within the tolerance of 0.25 around the fair
+value 0. The run needed no change to Optora and raised no issue.
+
+<figure class="figure" markdown="span">
+  ![Held-out accuracy of the minority and the majority against the minority proportion for ERM, the fixed-eta loss and chi-square DRO](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/hashimoto2018_fairness_without_demographics/figures/imbalance-light.svg#only-light){ loading=lazy }
+  ![Held-out accuracy of the minority and the majority against the minority proportion for ERM, the fixed-eta loss and chi-square DRO](https://raw.githubusercontent.com/navidsharifi/optora-reproductions/main/papers/hashimoto2018_fairness_without_demographics/figures/imbalance-dark.svg#only-dark){ loading=lazy }
+  <figcaption>Held-out accuracy against the minority proportion, as means
+  over five seeds. Solid lines are the minority and dotted lines the
+  majority. Both robust arms improve on ERM below one half and stay under
+  the 0.78 of the paper.</figcaption>
 </figure>
 
 ### Fast Bellman updates for robust MDPs
@@ -481,11 +560,12 @@ python -m papers.ho2018_fast_bellman_updates.run --config papers/ho2018_fast_bel
 
 Every paper has a `smoke.toml` that runs in seconds on a CPU and a
 `full.toml` with the settings of the paper. The full runs recorded above
-all use `v0.5.1`. The runs for Ho, Petrik and Wiesemann and for Staib and
-Jegelka took 12 and 3 minutes on a CPU. The other six ran on a laptop GPU with 6 GB of memory and took
-between one hour for Duchi and Namkoong and 16 hours for Bai et al. The networks
-of Bai et al. come from RobustBench, which the `adversarial` extra
-installs.
+all use `v0.5.1`. Three of them ran on a CPU, in 12 minutes for Ho, Petrik
+and Wiesemann, 3 minutes for Staib and Jegelka and about 5 hours for
+Hashimoto et al. The other six ran on a laptop GPU with 6 GB of memory and
+took between one hour for Duchi and Namkoong and 16 hours for Bai et al.
+The networks of Bai et al. come from RobustBench, which the `adversarial`
+extra installs.
 
 [^bai]: Xingjian Bai, Guangyi He, Yifan Jiang and Jan Obłój. Wasserstein
     distributional robustness of neural networks. *Advances in Neural
@@ -493,6 +573,10 @@ installs.
 [^duchi]: John Duchi and Hongseok Namkoong. Variance-based regularization
     with convex objectives. *Journal of Machine Learning Research*,
     20(68):1-55, 2019.
+[^hashimoto]: Tatsunori B. Hashimoto, Megha Srivastava, Hongseok Namkoong
+    and Percy Liang. Fairness without demographics in repeated loss
+    minimization. *Proceedings of the 35th International Conference on
+    Machine Learning*, PMLR 80:1929-1938, 2018.
 [^ho]: Chin Pang Ho, Marek Petrik and Wolfram Wiesemann. Fast Bellman
     updates for robust MDPs. *Proceedings of the 35th International
     Conference on Machine Learning*, PMLR 80:1979-1988, 2018.
