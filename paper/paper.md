@@ -162,13 +162,13 @@ the oldest supported and the latest PyTorch release.
 
 Optora has not been cited yet, so the evidence offered here is
 reproducibility. A separate repository [@optora_reproductions] reruns
-experiments from eight published papers [@bai2023; @duchi2019; @ho2018;
-@levy2020; @mohajerin2018; @sagawa2020; @sinha2018; @staib2019] with the
-released package and its public interface only. Each paper is reduced to
-numbered claims, and the value reported in the paper and a tolerance are
-committed before the full run. With version 0.5.1, 29 of the 34 claims
-fall within their tolerance, and the reports document where the other
-five differ.
+experiments from nine published papers [@bai2023; @duchi2019;
+@hashimoto2018; @ho2018; @levy2020; @mohajerin2018; @sagawa2020;
+@sinha2018; @staib2019] with the released package and its public
+interface only. Each paper is reduced to numbered claims, and the value
+reported in the paper and a tolerance are committed before the full run.
+With version 0.5.1, 30 of the 38 claims fall within their tolerance, and
+the reports document where the other eight differ.
 The result records, the configurations and a notebook that reruns every
 experiment are public, so each entry of the results table can be
 regenerated.

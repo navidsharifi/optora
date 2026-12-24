@@ -20,7 +20,7 @@ software that produced them.
     measure your own machine, including a GPU, see
     [Reproducing](#reproducing). The
     [paper reproductions](examples/reproductions.md) record the run times
-    of complete experiments, six of the eight on a laptop GPU.
+    of complete experiments, six of the nine on a laptop GPU.
 
 --8<-- "docs/assets/figures/benchmarks-highlights.md"
 
